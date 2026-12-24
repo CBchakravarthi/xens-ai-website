@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sensai — Virtual Dojo Concept Demo · Character Roster</title>
+  <meta name="description" content="Sensai concept demo: a virtual dojo for daily VR martial arts practice, with AI scoring, belt progression, dojang story mode, motion capture, and a fictional roster of nine martial arts characters.">
+  <meta name="theme-color" content="#12141a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Outfit:wght@300..600&family=Noto+Serif+JP:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12141a; --bg-raised:#1b1f28; --bg-deep:#0d0f14; --ink:#f4efe6; --muted:#d2c6b4; --soft:#cbbba6;
+  --line:rgba(244,239,230,.14); --gold:#e6c07a; --gold-bright:#f0d7a4; --vermilion:#e3533a; --ink-dark:#1a140e;
+  --serif:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:"Outfit","Segoe UI",system-ui,-apple-system,sans-serif;
+  --jp:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN",serif;
+  --wrap:1200px;
+  --header-h:72px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 12px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.locked{overflow:hidden}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:500;line-height:1.12;margin:0;letter-spacing:-.01em}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.wrap{width:min(var(--wrap),calc(100% - 48px));margin-inline:auto}
+.skip{position:absolute;left:16px;top:-60px;background:var(--gold);color:var(--ink-dark);padding:10px 16px;border-radius:8px;z-index:200;text-decoration:none;font-weight:500}
+.skip:focus{top:12px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:500}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--vermilion)}
+.section{padding:112px 0;position:relative}
+.section-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:end;margin-bottom:56px}
+.section-head h2{font-size:clamp(34px,4.2vw,54px);margin-top:16px}
+.section-head h2 em{font-style:italic;color:var(--gold-bright);font-weight:450}
+.section-head .lede{color:var(--muted);font-size:18px;max-width:52ch}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:500;font-size:16px;border:1px solid transparent;cursor:pointer;transition:transform .2s ease,background .2s ease,border-color .2s ease,color .2s ease;white-space:nowrap}
+.btn svg{width:18px;height:18px}
+.btn-primary{background:var(--vermilion);color:#fff7ef;box-shadow:0 10px 30px -12px rgba(227,83,58,.7)}
+.btn-primary:hover{background:#ee6249;transform:translateY(-1px)}
+.btn-ghost{border-color:rgba(230,192,122,.45);color:var(--gold-bright);background:rgba(230,192,122,.04)}
+.btn-ghost:hover{border-color:var(--gold);background:rgba(230,192,122,.1)}
+.btn-sm{padding:10px 18px;font-size:15px}
+
+/* header */
+.site-header{position:sticky;top:0;z-index:100;height:var(--header-h);background:rgba(18,20,26,.78);backdrop-filter:saturate(140%) blur(14px);-webkit-backdrop-filter:saturate(140%) blur(14px);border-bottom:1px solid var(--line)}
+.header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+.brand .logo{width:40px;height:40px}
+.wordmark{font-family:var(--serif);font-size:27px;font-weight:560;letter-spacing:.01em;display:inline-flex;align-items:baseline;gap:8px}
+.wordmark .jp{font-family:var(--jp);font-size:14px;color:var(--gold);opacity:.85;letter-spacing:.05em}
+.nav{display:flex;align-items:center;gap:30px}
+.nav a{text-decoration:none;color:var(--muted);font-size:15.5px;transition:color .2s}
+.nav a:hover,.nav a[aria-current="true"]{color:var(--ink)}
+.nav .btn{color:#fff7ef}
+.menu-toggle{display:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;align-items:center;justify-content:center}
+.menu-toggle span,.menu-toggle span::before,.menu-toggle span::after{display:block;width:20px;height:1.6px;background:var(--ink);position:relative;transition:transform .2s}
+.menu-toggle span::before,.menu-toggle span::after{content:"";position:absolute;left:0}
+.menu-toggle span::before{top:-6px}.menu-toggle span::after{top:6px}
+
+/* hero */
+.hero{position:relative;padding:84px 0 96px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 520px at 82% 30%,rgba(227,83,58,.13),transparent 65%),radial-gradient(700px 500px at 8% 90%,rgba(230,192,122,.08),transparent 60%);pointer-events:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:56px;align-items:center}
+.hero h1{font-size:clamp(44px,5.6vw,76px);margin:22px 0 24px;letter-spacing:-.02em}
+.hero h1 em{font-style:italic;color:var(--gold-bright);font-weight:450}
+.hero .sub{color:var(--muted);font-size:19px;max-width:56ch}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
+.hero-notes{display:flex;flex-wrap:wrap;gap:10px 26px;margin:40px 0 0;padding:22px 0 0;border-top:1px solid var(--line);list-style:none;color:var(--soft);font-size:14.5px}
+.hero-notes li{display:flex;align-items:center;gap:9px}
+.hero-notes li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:.9}
+.hero-art{position:relative}
+.hero-art svg{width:100%;height:auto;border-radius:18px}
+.hero-art figcaption{margin-top:14px;color:var(--soft);font-size:14px;display:flex;justify-content:space-between;gap:12px}
+.hero-art figcaption span:last-child{font-family:var(--jp);color:var(--gold)}
+
+/* features */
+.features{background:linear-gradient(180deg,var(--bg) 0%,var(--bg-deep) 100%)}
+.feature-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.feature{position:relative;display:grid;grid-template-columns:auto 1fr;gap:26px;padding:34px 34px 32px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,rgba(27,31,40,.95),rgba(20,23,30,.95));overflow:hidden;transition:border-color .25s,transform .25s}
+.feature:hover{border-color:rgba(230,192,122,.4);transform:translateY(-2px)}
+.feature::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(230,192,122,.10),transparent 70%);pointer-events:none}
+.feature-icon{width:64px;height:64px;border-radius:16px;border:1px solid rgba(230,192,122,.32);display:grid;place-items:center;background:rgba(230,192,122,.05)}
+.feature-icon svg{width:36px;height:36px}
+.feature .num{font-family:var(--serif);font-style:italic;color:var(--vermilion);font-size:15px;letter-spacing:.12em}
+.feature h3{font-size:28px;margin:6px 0 12px}
+.feature p{color:var(--muted);font-size:16.5px}
+.feature ul{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.feature li{font-size:13.5px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+
+/* inside the dojo */
+.dojo-panel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:0;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--bg-raised)}
+.dojo-stage{position:relative;background:var(--bg-deep);min-height:460px;display:grid;place-items:center;padding:28px}
+.dojo-stage svg{width:100%;height:auto;max-height:560px}
+.dojo-side{padding:36px 34px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:22px}
+.dojo-side h3{font-size:26px}
+.toggle-group{display:flex;flex-direction:column;gap:10px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(13,15,20,.45);cursor:pointer;transition:border-color .2s,background .2s}
+.toggle:hover{border-color:rgba(230,192,122,.4)}
+.toggle .t-label{display:flex;flex-direction:column;gap:2px}
+.toggle .t-label strong{font-weight:500;font-size:16px}
+.toggle .t-label small{color:var(--soft);font-size:13.5px}
+.switch{flex:none;width:44px;height:24px;border-radius:999px;background:rgba(244,239,230,.16);position:relative;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.toggle[aria-pressed="true"]{border-color:rgba(230,192,122,.55);background:rgba(230,192,122,.07)}
+.toggle[aria-pressed="true"] .switch{background:var(--vermilion)}
+.toggle[aria-pressed="true"] .switch::after{transform:translateX(20px)}
+.caption{margin-top:auto;border-top:1px solid var(--line);padding-top:20px}
+.caption .cap-label{font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:500}
+.caption p{margin-top:8px;color:var(--ink);font-family:var(--serif);font-size:19px;line-height:1.45;font-style:italic}
+.caption .count-cue{margin-top:10px;color:var(--soft);font-size:14.5px;font-style:normal;font-family:var(--sans)}
+.layer{transition:opacity .35s ease}
+.layer.off{opacity:0}
+.count-step{transition:opacity .3s}
+.preview-note{margin-top:18px;color:var(--soft);font-size:14px}
+
+/* roster */
+.roster{background:var(--bg)}
+.filters{display:flex;flex-direction:column;gap:16px;padding:22px;border:1px solid var(--line);border-radius:20px;background:rgba(27,31,40,.6);margin-bottom:18px}
+.filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.filter-label{font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);width:84px;flex:none;font-weight:500}
+.pill{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer;transition:all .2s}
+.pill:hover{border-color:rgba(230,192,122,.5);color:var(--ink)}
+.pill[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink-dark);font-weight:500}
+.field{position:relative;display:flex;align-items:center}
+.field svg{position:absolute;left:14px;width:18px;height:18px;color:var(--soft);pointer-events:none}
+.field input,.field select{background:var(--bg-deep);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--ink);font-size:15.5px;min-width:0}
+.field input{padding-left:42px;width:min(360px,100%)}
+.field input::placeholder{color:#a89a86}
+.field select{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.field select option{background:var(--bg-raised);color:var(--ink)}
+.roster-meta{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 4px 26px;color:var(--soft);font-size:15px}
+.reset-btn{background:none;border:0;color:var(--gold);cursor:pointer;font-size:15px;text-decoration:underline;text-underline-offset:3px;padding:4px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.card{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#1c2029,#171a22);transition:transform .25s,border-color .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(230,192,122,.45);box-shadow:0 24px 50px -30px rgba(0,0,0,.9)}
+.card-open{position:absolute;inset:0;z-index:3;border:0;background:transparent;cursor:pointer;border-radius:22px}
+.card-open:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.pose-stage{position:relative;aspect-ratio:260/220;background:#161920}
+.pose-stage svg{width:100%;height:100%}
+.pose-stage .idx{position:absolute;top:14px;left:16px;font-family:var(--serif);font-style:italic;color:rgba(244,239,230,.55);font-size:15px;letter-spacing:.08em}
+.pose-stage .cat{position:absolute;top:14px;right:14px;font-size:12.5px;letter-spacing:.08em;color:var(--gold-bright);border:1px solid rgba(230,192,122,.35);background:rgba(13,15,20,.55);border-radius:999px;padding:3px 10px}
+.card-body{display:flex;flex-direction:column;gap:12px;padding:22px 24px 24px;flex:1}
+.belt-line{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+.swatch{width:34px;height:10px;border-radius:3px;background:#14110d;border:1px solid rgba(244,239,230,.28);position:relative;flex:none;overflow:hidden}
+.swatch.black::after{content:"";position:absolute;right:4px;top:1px;bottom:1px;width:7px;background:repeating-linear-gradient(180deg,var(--gold) 0 1.5px,transparent 1.5px 3px)}
+.swatch.red{background:#b8322a;border-color:rgba(244,239,230,.25)}
+.swatch.senior{background:#2c2824;border-color:rgba(230,192,122,.6)}
+.swatch.senior::after{content:"";position:absolute;left:3px;right:3px;top:3px;height:1px;background:var(--gold);box-shadow:0 3px 0 rgba(230,192,122,.7)}
+.card h3{font-size:26px}
+.card .title{color:var(--gold);font-size:15px;margin-top:-8px}
+.style-tag{align-self:flex-start;font-size:13.5px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:rgba(244,239,230,.03)}
+.pose-title{font-size:15px;color:var(--ink)}
+.pose-title span{color:var(--soft)}
+.pose-title strong{font-weight:500;font-family:var(--serif);font-style:italic;font-size:17px}
+.card .story{color:var(--muted);font-size:15.5px;line-height:1.6}
+.ratings{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.rating{display:grid;grid-template-columns:54px 1fr 26px;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
+.rating .bar{height:5px;border-radius:99px;background:rgba(244,239,230,.1);overflow:hidden}
+.rating .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--vermilion),var(--gold))}
+.rating b{font-weight:500;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.card-more{display:flex;align-items:center;gap:8px;color:var(--gold-bright);font-size:14.5px;font-weight:500;margin-top:4px}
+.card-more svg{width:16px;height:16px;transition:transform .2s}
+.card:hover .card-more svg{transform:translateX(3px)}
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;border:1px dashed var(--line);border-radius:20px;color:var(--muted)}
+.ratings-note{margin-top:26px;color:var(--soft);font-size:14px;max-width:90ch}
+
+/* modal */
+.modal[hidden]{display:none}
+.modal{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:24px}
+.backdrop{position:absolute;inset:0;background:rgba(6,7,10,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.dialog{position:relative;width:min(1040px,100%);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow:auto;border-radius:24px;border:1px solid rgba(230,192,122,.28);background:linear-gradient(180deg,#1d212b,#151820);box-shadow:0 40px 100px -30px #000;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.dialog-art{position:relative;background:var(--bg-deep);display:flex;flex-direction:column;justify-content:center;padding:28px;border-right:1px solid var(--line)}
+.dialog-art .pose-stage{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.dialog-art .ratings{margin-top:22px;border-top:0;padding-top:0}
+.dialog-body{padding:32px 36px 0}
+.dialog-close{position:absolute;top:16px;right:16px;z-index:5;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(13,15,20,.7);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.dialog-close:hover{border-color:var(--gold)}
+.dialog-close svg{width:18px;height:18px}
+.dialog h3{font-size:clamp(30px,3.4vw,42px);margin:14px 0 4px;padding-right:40px}
+.dialog .title{color:var(--gold);font-size:16px}
+.dialog .chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.dialog h4{font-family:var(--sans);font-weight:500;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:18px 0 6px}
+.dialog p{color:var(--muted);font-size:16px;line-height:1.55}
+.dialog .pose-name{color:var(--ink);font-family:var(--serif);font-style:italic;font-size:20px;margin-bottom:6px}
+.dialog-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line);position:sticky;bottom:0;background:linear-gradient(180deg,rgba(21,24,32,.92),#151820 40%);padding-bottom:4px;margin-left:-36px;margin-right:-36px;padding-left:36px;padding-right:36px}
+.dialog-nav .pos{color:var(--soft);font-size:14px}
+.nav-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 16px;cursor:pointer;color:var(--ink);font-size:15px}
+.nav-btn:hover{border-color:var(--gold)}
+.nav-btn svg{width:16px;height:16px}
+
+/* footer */
+.site-footer{border-top:1px solid var(--line);background:var(--bg-deep);padding:56px 0 40px}
+.footer-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:40px}
+.footer-brand{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.footer-brand .logo{width:38px;height:38px}
+.site-footer p{color:var(--soft);font-size:15px;max-width:70ch}
+.footer-links{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.footer-links a{color:var(--muted);text-decoration:none;font-size:15.5px}
+.footer-links a:hover{color:var(--gold-bright)}
+.footer-bottom{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--soft);font-size:14px}
+
+/* responsive */
+@media (max-width:1024px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .hero-art{max-width:680px}
+  .feature-list{grid-template-columns:1fr}
+  .dojo-panel{grid-template-columns:1fr}
+  .dojo-side{border-left:0;border-top:1px solid var(--line)}
+  .section-head{grid-template-columns:1fr;gap:18px}
+}
+@media (max-width:860px){
+  .nav{position:absolute;top:var(--header-h);left:0;right:0;flex-direction:column;align-items:stretch;gap:4px;padding:14px 24px 22px;background:rgba(18,20,26,.98);border-bottom:1px solid var(--line);display:none}
+  .nav.open{display:flex}
+  .nav a{padding:12px 4px;font-size:17px}
+  .nav .btn{margin-top:8px}
+  .menu-toggle{display:inline-flex}
+  .dialog{grid-template-columns:1fr}
+  .dialog-art{border-right:0;border-bottom:1px solid var(--line)}
+  .dialog-art .pose-stage{max-width:460px;width:100%;margin:0 auto}
+  .dialog-art .ratings{max-width:460px;width:100%;margin:20px auto 0}
+}
+@media (max-width:640px){
+  :root{--header-h:64px}
+  body{font-size:16px}
+  .wrap{width:min(var(--wrap),calc(100% - 36px))}
+  .section{padding:76px 0}
+  .hero{padding:52px 0 64px}
+  .hero h1{font-size:42px}
+  .hero .sub{font-size:17px}
+  .hero-ctas .btn{width:100%}
+  .grid{grid-template-columns:1fr;gap:20px}
+  .feature{grid-template-columns:1fr;gap:18px;padding:26px 22px}
+  .filter-label{width:100%}
+  .field,.field input,.field select{width:100%}
+  .filters{padding:18px}
+  .dialog-body{padding:28px 22px 24px}
+  .dialog-art{padding:18px}
+  .modal{padding:10px}
+  .dialog{max-height:calc(100dvh - 20px);border-radius:18px}
+  .footer-grid{grid-template-columns:1fr}
+  .ratings{grid-template-columns:1fr 1fr}
+  .dojo-stage{padding:12px;min-height:0}
+  .brand .logo{width:36px;height:36px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Sensai home">
+        <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-hidden="true">
+  <path d="M32 8.5c11.2 0 19 7.6 19.6 16.8" stroke="#E3533A" stroke-width="2.7" stroke-linecap="round"/>
+  <path d="M49.2 31.8c-1.2 9.4-8.2 16.7-17.6 17.2-10.6.6-18.6-7.2-18.6-17.4 0-7.2 3.8-13.4 9.6-16.6" stroke="#F4EFE6" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="33.2" cy="28.2" r="1.7" fill="#E6C07A"/>
+  <path d="M33.2 31.4v8.2" stroke="#E6C07A" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M12 50.5h40" stroke="#E6C07A" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M16 50.5v5.2M32 50.5v5.2M48 50.5v5.2" stroke="#E6C07A" stroke-width="1.4" stroke-linecap="round"/>
+</svg>
+        <span class="wordmark">Sensai <span class="jp" lang="ja" aria-hidden="true">先生</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span></button>
+      <nav class="nav" id="site-nav" aria-label="Primary">
+        <a href="#overview">Overview</a>
+        <a href="#features">Features</a>
+        <a href="#dojo">Inside the Dojo</a>
+        <a href="#roster">Roster</a>
+        <a class="btn btn-primary btn-sm" href="#roster">Meet the Roster</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="overview" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Virtual Dojo · Concept Demo</span>
+          <h1 id="hero-title">Master every form, <em>one quiet session</em> at a time.</h1>
+          <p class="sub">Sensai turns daily practice into a calm VR ritual. An AI coach stays beside you while human teachers set the standard, beginning with World Taekwondo Taegeuk forms. Start at home as a beginner, or follow a track built to sit alongside your real school.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#roster">Explore the Roster <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h12M10 4l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-ghost" href="#features">See Core Features</a>
+          </div>
+          <ul class="hero-notes">
+            <li>Daily VR practice</li>
+            <li>AI coaching + human teachers</li>
+            <li>Taegeuk forms first</li>
+            <li>Home &amp; real-school tracks</li>
+          </ul>
+        </div>
+        <figure class="hero-art" style="margin:0">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" role="img" aria-labelledby="heroArtTitle heroArtDesc">
+  <title id="heroArtTitle">A quiet virtual dojang</title>
+  <desc id="heroArtDesc">An architectural illustration of a timber-framed dojang: a vermilion sun disc behind open screens, floorboards in perspective, and a martial artist in a ready stance.</desc>
+  <defs>
+    <linearGradient id="hWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d212b"/><stop offset="1" stop-color="#14171e"/></linearGradient>
+    <linearGradient id="hFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2c20"/><stop offset="1" stop-color="#221a14"/></linearGradient>
+    <radialGradient id="hSunGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e3533a" stop-opacity=".38"/><stop offset="1" stop-color="#e3533a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="hSpot" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#e6c07a" stop-opacity=".16"/><stop offset="1" stop-color="#e6c07a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="hBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#4a3220"/></linearGradient>
+    <clipPath id="hClip"><rect x="14" y="14" width="612" height="532" rx="14"/></clipPath>
+  </defs>
+  <rect x="14" y="14" width="612" height="532" rx="14" fill="url(#hWall)" stroke="rgba(244,239,230,.16)"/>
+  <g clip-path="url(#hClip)">
+    <circle cx="404" cy="196" r="190" fill="url(#hSunGlow)"/>
+    <circle cx="404" cy="196" r="92" fill="#e3533a" opacity=".92"/>
+    <circle cx="404" cy="196" r="92" fill="none" stroke="#f0d7a4" stroke-opacity=".35" stroke-width="1.2"/>
+    <!-- back wall screens -->
+    <g stroke="rgba(230,192,122,.22)" stroke-width="1">
+      <rect x="70" y="92" width="150" height="262" fill="rgba(244,239,230,.025)"/>
+      <path d="M120 92v262M170 92v262M70 158h150M70 224h150M70 290h150"/>
+      <rect x="420" y="92" width="150" height="262" fill="rgba(244,239,230,.025)"/>
+      <path d="M470 92v262M520 92v262M420 158h150M420 224h150M420 290h150"/>
+    </g>
+    <!-- beams -->
+    <rect x="14" y="62" width="612" height="22" fill="url(#hBeam)"/>
+    <rect x="14" y="84" width="612" height="3" fill="#2a1d12"/>
+    <rect x="40" y="62" width="20" height="300" fill="url(#hBeam)"/>
+    <rect x="580" y="62" width="20" height="300" fill="url(#hBeam)"/>
+    <rect x="236" y="62" width="12" height="296" fill="#4a3220" opacity=".85"/>
+    <rect x="392" y="62" width="12" height="296" fill="#4a3220" opacity=".85"/>
+    <path d="M60 84 L110 128 L110 140 L60 100Z" fill="#4a3220"/>
+    <path d="M580 84 L530 128 L530 140 L580 100Z" fill="#4a3220"/>
+    <!-- hanging lanterns -->
+    <g>
+      <path d="M160 84v26M480 84v26" stroke="#e6c07a" stroke-width="1.2" opacity=".7"/>
+      <rect x="150" y="110" width="20" height="30" rx="8" fill="#e6c07a" opacity=".55"/>
+      <rect x="470" y="110" width="20" height="30" rx="8" fill="#e6c07a" opacity=".55"/>
+    </g>
+    <!-- floor -->
+    <path d="M14 356 H626 V546 H14Z" fill="url(#hFloor)"/>
+    <path d="M14 356 H626" stroke="#e6c07a" stroke-opacity=".35" stroke-width="1.4"/>
+    <g stroke="rgba(230,192,122,.16)" stroke-width="1">
+      <path d="M320 356 L-60 546M320 356 L70 546M320 356 L190 546M320 356 L320 546M320 356 L450 546M320 356 L570 546M320 356 L700 546"/>
+      <path d="M14 384 H626M14 418 H626M14 460 H626M14 510 H626" stroke-opacity=".12"/>
+    </g>
+    <ellipse cx="320" cy="470" rx="250" ry="80" fill="url(#hSpot)"/>
+    <!-- calligraphy plaque -->
+    <g>
+      <rect x="292" y="104" width="56" height="118" rx="3" fill="#efe6d6" opacity=".92"/>
+      <rect x="292" y="104" width="56" height="118" rx="3" fill="none" stroke="#6b4a2e" stroke-width="3"/>
+      <text x="320" y="156" text-anchor="middle" font-family="'Noto Serif JP','Noto Serif CJK JP',serif" font-size="34" fill="#1a140e">先</text>
+      <text x="320" y="204" text-anchor="middle" font-family="'Noto Serif JP','Noto Serif CJK JP',serif" font-size="34" fill="#1a140e">生</text>
+    </g>
+    <!-- martial artist, ready stance (parallel stance, fists chambered) -->
+    <g transform="translate(196 196) scale(1.28)">
+      <ellipse cx="124" cy="196" rx="70" ry="7" fill="#000" opacity=".38"/>
+      <!-- legs -->
+      <path d="M112 140 L104 190" stroke="#e6dccb" stroke-width="20" stroke-linecap="round"/>
+      <path d="M140 140 L150 190" stroke="#e6dccb" stroke-width="20" stroke-linecap="round"/>
+      <path d="M94 190 q-2 6 8 6 h14 q3 -2 0 -6z" fill="#e3bd97"/>
+      <path d="M142 190 q0 6 6 6 h16 q4 -2 0 -6z" fill="#e3bd97"/>
+      <!-- arms: fists at sides, ready -->
+      <path d="M108 80 L96 104 L104 122" stroke="#f1e9db" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M148 80 L160 104 L152 122" stroke="#f1e9db" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="105" cy="124" r="6.5" fill="#e3bd97"/>
+      <circle cx="151" cy="124" r="6.5" fill="#e3bd97"/>
+      <!-- torso -->
+      <path d="M106 72 Q128 64 150 72 L144 140 Q128 145 112 140Z" fill="#f6f0e5"/>
+      <path d="M119 72 L128 104 L137 72" fill="none" stroke="#cdbfa9" stroke-width="1.6"/>
+      <!-- belt -->
+      <path d="M111 126 H145 V136 H111Z" fill="#f4efe6" stroke="#b9ad99" stroke-width=".8"/>
+      <rect x="123" y="125" width="10" height="12" rx="2" fill="#f4efe6" stroke="#b9ad99" stroke-width=".8"/>
+      <path d="M124 137 L120 164 L126 164 L129 137Z" fill="#f4efe6" stroke="#b9ad99" stroke-width=".6"/>
+      <path d="M130 137 L133 162 L139 161 L135 137Z" fill="#f4efe6" stroke="#b9ad99" stroke-width=".6"/>
+      <!-- head -->
+      <rect x="123" y="58" width="10" height="12" rx="3" fill="#cfa57f"/>
+      <ellipse cx="128" cy="46" rx="12.5" ry="15" fill="#e3bd97"/>
+      <path d="M116 40 q12 -10 24 0 q0 -10 -12 -11 q-12 1 -12 11z" fill="#1a140e"/>
+    </g>
+    <!-- alignment guides -->
+    <g stroke="#e6c07a" stroke-opacity=".55" stroke-width="1.2" fill="none" stroke-dasharray="3 5">
+      <path d="M360 300 V452"/>
+      <path d="M300 372 H420"/>
+    </g>
+    <g fill="#e6c07a" fill-opacity=".8">
+      <circle cx="360" cy="300" r="2.5"/><circle cx="300" cy="372" r="2.5"/><circle cx="420" cy="372" r="2.5"/>
+    </g>
+    <text x="596" y="336" text-anchor="end" font-family="Outfit,sans-serif" font-size="12" fill="#e6c07a" fill-opacity=".9" letter-spacing="2.2">READY STANCE</text>
+  </g>
+  <!-- gold corner brackets -->
+  <g stroke="#e6c07a" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M30 62 V30 H62"/>
+    <path d="M578 30 H610 V62"/>
+    <path d="M610 498 V530 H578"/>
+    <path d="M62 530 H30 V498"/>
+  </g>
+</svg>
+          <figcaption><span>The virtual dojang, framed for quiet practice.</span><span lang="ja" aria-hidden="true">道場</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section features" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Core Features</span>
+            <h2 id="features-title">A teacher’s patience, <em>built into the room.</em></h2>
+          </div>
+          <p class="lede">Four ideas shape Sensai: honest feedback, steady progression, a dojo that feels inhabited, and movement captured from people who have practiced for years.</p>
+        </div>
+        <div class="feature-list">
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="13" stroke="#e6c07a" stroke-width="1.6"/><circle cx="18" cy="18" r="7.5" stroke="#e6c07a" stroke-width="1.4" stroke-dasharray="2 3"/><path d="M18 2v6M18 28v6M2 18h6M28 18h6" stroke="#e3533a" stroke-width="1.8" stroke-linecap="round"/><circle cx="18" cy="18" r="2.2" fill="#f0d7a4"/></svg></div>
+            <div>
+              <span class="num">01 · AI Scoring</span>
+              <h3>See the detail a good teacher sees.</h3>
+              <p>Sensai reads stance height, chamber, angle, hip turn, facing direction, and tempo, with an upper-body focus suited to Meta Quest and PC VR. A ghost overlay lays the reference form over your own, and feedback arrives as calm notes you can act on in the next repetition.</p>
+              <ul><li>Stance &amp; chamber</li><li>Hip turn &amp; facing</li><li>Tempo</li><li>Ghost overlay</li></ul>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M4 15h28v7H4z" stroke="#e6c07a" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 22l-2 10 5-3 5 3-2-10" stroke="#e6c07a" stroke-width="1.6" stroke-linejoin="round"/><rect x="15" y="13.5" width="6" height="10" rx="1.5" fill="#e3533a"/><path d="M26 17v3M28.5 17v3" stroke="#f0d7a4" stroke-width="1.2"/></svg></div>
+            <div>
+              <span class="num">02 · Belt Progression</span>
+              <h3>Progress you can feel, day by day.</h3>
+              <p>A daily rhythm and structured readiness checks carry you from white-belt foundations toward the Taegeuk poomsae. Real belts stay in real dojangs, awarded by real instructors; home learners earn practice ranks that reflect consistency and readiness.</p>
+              <ul><li>Daily rhythm</li><li>Readiness checks</li><li>Practice ranks at home</li></ul>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M6 31V15l12-9 12 9v16" stroke="#e6c07a" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 15.5L18 4l15 11.5" stroke="#e3533a" stroke-width="1.8" stroke-linecap="round"/><path d="M14 31v-9a4 4 0 0 1 8 0v9" stroke="#f0d7a4" stroke-width="1.6"/><path d="M6 31h24" stroke="#e6c07a" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+            <div>
+              <span class="num">03 · Dojang Story Mode</span>
+              <h3>Every milestone opens a new wing.</h3>
+              <p>Each milestone opens a new wing of the dojang, introduces a new master, and turns the page to the next story chapter. You practice alongside 4–8 NPC students matched to your real skill tier, so the room has rhythm, company, and a reason to return.</p>
+              <ul><li>New wings &amp; masters</li><li>Story chapters</li><li>4–8 skill-matched peers</li></ul>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M5 12V6h6M25 6h6v6M31 24v6h-6M11 30H5v-6" stroke="#e6c07a" stroke-width="1.6" stroke-linecap="round"/><circle cx="18" cy="11" r="3" stroke="#f0d7a4" stroke-width="1.5"/><path d="M18 14v8M18 17l-6 3M18 17l6-2M18 22l-4 7M18 22l5 6" stroke="#f0d7a4" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="20" r="1.6" fill="#e3533a"/><circle cx="24" cy="15" r="1.6" fill="#e3533a"/><circle cx="14" cy="29" r="1.6" fill="#e3533a"/><circle cx="23" cy="28" r="1.6" fill="#e3533a"/></svg></div>
+            <div>
+              <span class="num">04 · Motion Capture</span>
+              <h3>Real forms, from real martial artists.</h3>
+              <p>Forms are captured from real martial artists through video-to-motion capture and brought to life in Unreal Engine. Slow the motion down, freeze a frame, and walk around the master to check an angle, then replay it with notes from a human teacher.</p>
+              <ul><li>Slow motion</li><li>Freeze frame</li><li>Walk-around angles</li><li>Teacher notes</li></ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="dojo" aria-labelledby="dojo-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Inside the Dojo</span>
+            <h2 id="dojo-title">Feedback that <em>whispers</em>, not shouts.</h2>
+          </div>
+          <p class="lede">Try the preview: switch the slow count, the ghost overlay, and the teacher note on or off to see how a single form can be studied from three calm angles.</p>
+        </div>
+        <div class="dojo-panel">
+          <div class="dojo-stage">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 500" role="img" aria-labelledby="dojoPrevTitle dojoPrevDesc">
+  <title id="dojoPrevTitle">Form feedback preview</title>
+  <desc id="dojoPrevDesc">A martial artist in a forward stance with optional slow-count cues, a ghost overlay of the reference form, and a teacher note.</desc>
+  <defs>
+    <radialGradient id="dRim" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#e6c07a" stop-opacity=".22"/><stop offset="1" stop-color="#e6c07a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="dFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33271c"/><stop offset="1" stop-color="#1d1611"/></linearGradient>
+  </defs>
+  <rect width="640" height="500" fill="#0f1116"/>
+  <rect width="640" height="500" fill="url(#dRim)"/>
+  <g stroke="rgba(230,192,122,.10)" stroke-width="1">
+    <path d="M40 40v300M120 40v300M520 40v300M600 40v300"/>
+    <path d="M40 110h560M40 200h560M40 290h560"/>
+  </g>
+  <path d="M0 372 H640 V500 H0Z" fill="url(#dFloor)"/>
+  <path d="M0 372 H640" stroke="rgba(230,192,122,.35)"/>
+  <g stroke="rgba(230,192,122,.12)"><path d="M320 372 L40 500M320 372 L180 500M320 372 L320 500M320 372 L460 500M320 372 L600 500"/><path d="M0 404 H640M0 446 H640"/></g>
+
+  <!-- count cue -->
+  <g id="layerCount" class="layer">
+    <g font-family="Fraunces,serif" text-anchor="middle">
+      <g class="count-step" data-step="0"><circle cx="92" cy="92" r="30" fill="rgba(227,83,58,.16)" stroke="#e3533a" stroke-width="1.4"/><text x="92" y="100" font-size="22" fill="#f4efe6" font-style="italic">Hana</text><text x="92" y="146" font-size="13" fill="#cbbba6" font-family="Outfit,sans-serif" letter-spacing="2">ONE</text></g>
+      <g class="count-step" data-step="1"><circle cx="92" cy="206" r="30" fill="rgba(230,192,122,.08)" stroke="rgba(230,192,122,.5)" stroke-width="1.2"/><text x="92" y="214" font-size="22" fill="#d2c6b4" font-style="italic">Dul</text><text x="92" y="260" font-size="13" fill="#cbbba6" font-family="Outfit,sans-serif" letter-spacing="2">TWO</text></g>
+      <g class="count-step" data-step="2"><circle cx="92" cy="320" r="30" fill="rgba(230,192,122,.08)" stroke="rgba(230,192,122,.5)" stroke-width="1.2"/><text x="92" y="328" font-size="22" fill="#d2c6b4" font-style="italic">Set</text></g>
+    </g>
+    <path d="M92 124 V174 M92 238 V288" stroke="rgba(230,192,122,.35)" stroke-dasharray="2 5"/>
+  </g>
+
+  <g transform="translate(150 60) scale(1.72)">
+    <ellipse cx="124" cy="194" rx="80" ry="8" fill="#000" opacity=".4"/>
+    
+<g opacity=".9">
+  <path d="M150 96 C 176 84, 196 96, 190 116" fill="none" stroke="#e6c07a" stroke-width="1.6" stroke-dasharray="3 4" stroke-linecap="round"/>
+  <path d="M186 110 l6 7 l-9 1" fill="none" stroke="#e6c07a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<polygon points="112.8,129.2 78.5,155.7 89.5,172.3 127.2,150.8" fill="#e6dccb"/><circle cx="120" cy="140" r="13.0" fill="#e6dccb"/><circle cx="84" cy="164" r="10.0" fill="#e6dccb"/>
+<polygon points="77.9,156.1 45.7,184.4 54.3,195.6 90.1,171.9" fill="#e6dccb"/><circle cx="84" cy="164" r="10.0" fill="#e6dccb"/><circle cx="50" cy="190" r="7.0" fill="#e6dccb"/>
+<path d="M40 187 q-4 8 8 8 l16 0 q4 -1 2 -6 l-8 -4 z" fill="#e3bd97"/>
+<polygon points="126.8,149.9 156.9,173.7 171.1,158.3 145.2,130.1" fill="#e6dccb"/><circle cx="136" cy="140" r="13.5" fill="#e6dccb"/><circle cx="164" cy="166" r="10.5" fill="#e6dccb"/>
+<polygon points="157.4,174.2 189.6,195.5 198.4,184.5 170.6,157.8" fill="#e6dccb"/><circle cx="164" cy="166" r="10.5" fill="#e6dccb"/><circle cx="194" cy="190" r="7.0" fill="#e6dccb"/>
+<path d="M190 186 q12 -2 20 4 q3 5 -4 6 l-18 0 q-4 -4 2 -10 z" fill="#e3bd97"/>
+<polygon points="120.3,74.9 100.1,100.6 111.9,111.4 135.7,89.1" fill="#f1e9db"/><circle cx="128" cy="82" r="10.5" fill="#f1e9db"/><circle cx="106" cy="106" r="8.0" fill="#f1e9db"/>
+<polygon points="102.2,113.0 125.1,123.3 130.9,112.7 109.8,99.0" fill="#f1e9db"/><circle cx="106" cy="106" r="8.0" fill="#f1e9db"/><circle cx="128" cy="118" r="6.0" fill="#f1e9db"/>
+<circle cx="132" cy="119" r="7" fill="#e3bd97"/>
+<path d="M108 72 Q128.0 65.0 148 74 L142 140 Q128.0 144.0 114 140 Z" fill="#f6f0e5"/>
+<path d="M119 74 L128 112 L123 112" fill="none" stroke="#cdbfa9" stroke-width="1.6" stroke-linejoin="round"/><path d="M137 74 L125 106" fill="none" stroke="#cdbfa9" stroke-width="1.6" stroke-linecap="round"/><path d="M122 72 q6 5 12 0" fill="none" stroke="#cfa57f" stroke-width="1.4"/>
+<polygon points="138.8,89.0 153.0,109.8 167.0,102.2 157.2,79.0" fill="#f1e9db"/><circle cx="148" cy="84" r="10.5" fill="#f1e9db"/><circle cx="160" cy="106" r="8.0" fill="#f1e9db"/>
+<polygon points="162.5,98.4 138.1,91.8 133.9,104.2 157.5,113.6" fill="#f1e9db"/><circle cx="160" cy="106" r="8.0" fill="#f1e9db"/><circle cx="136" cy="98" r="6.5" fill="#f1e9db"/>
+<path d="M124 92 L 140 92 L 140 104 L 124 104 Z" fill="#e3bd97" rx="3"/>
+<rect x="123" y="91" width="18" height="14" rx="4" fill="#e3bd97"/>
+<path d="M113 123 L143 123 L143 133 L113 133 Z" fill="#14110d"/><rect x="123.0" y="123.0" width="10" height="10" rx="2.5" fill="#14110d" stroke="rgba(244,239,230,.18)" stroke-width=".8"/><path d="M114 132 Q111.0 149.0 104 166 L98 168 Q104.0 150.0 109 132 Z" fill="#14110d"/><path d="M118 133 Q117.0 151.5 112 170 L106 172 Q110.0 152.5 113 133 Z" fill="#14110d"/><rect x="134" y="124.0" width="6" height="1.5" rx=".6" fill="#e6c07a"/><rect x="134" y="126.6" width="6" height="1.5" rx=".6" fill="#e6c07a"/><rect x="134" y="129.2" width="6" height="1.5" rx=".6" fill="#e6c07a"/>
+<rect x="122" y="59" width="10" height="12" rx="3" fill="#cfa57f"/><ellipse cx="127" cy="50" rx="12.5" ry="15" fill="#e3bd97" transform="rotate(0 127 50)"/>
+<path d="M116 44 q11 -8 22 0 q-2 -10 -11 -10 q-9 0 -11 10z" fill="#1a140e"/>
+
+    <!-- ghost overlay: reference form, slightly offset -->
+    <g id="layerGhost" class="layer" transform="translate(12 -3)" opacity=".85" fill="none" stroke="#7fd1c8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <g stroke="#7fd1c8" stroke-dasharray="4 3">
+        <path d="M108 72 Q128 64 148 74 L142 140 Q128 145 114 140Z" fill="rgba(127,209,200,.08)"/>
+        <circle cx="127" cy="50" r="14"/>
+        <path d="M120 140 L84 164 L50 190"/>
+        <path d="M136 140 L164 166 L194 190"/>
+        <path d="M128 82 L106 106 L128 118"/>
+        <path d="M148 84 L160 106 L136 98"/>
+      </g>
+    </g>
+    <!-- alignment arcs -->
+    <g id="layerArcs" class="layer" fill="none" stroke="#e6c07a" stroke-width="1.3">
+      <path d="M112 140 L196 140" stroke-dasharray="3 4" opacity=".8"/>
+      <path d="M150 140 A 38 38 0 0 1 140 166" stroke="#e3533a" stroke-width="1.6"/>
+      <text x="156" y="166" font-family="Outfit,sans-serif" font-size="9" fill="#f0d7a4" stroke="none">hip</text>
+      <path d="M128 30 V196" stroke-dasharray="2 5" opacity=".55"/>
+      <path d="M150 92 A 16 16 0 0 0 160 106" stroke="#f0d7a4"/>
+    </g>
+  </g>
+
+  <!-- teacher note -->
+  <g id="layerNote" class="layer">
+    <path d="M404 118 L470 150" stroke="#e6c07a" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <circle cx="404" cy="118" r="4" fill="#e3533a"/>
+    <g transform="translate(462 96)">
+      <rect width="150" height="102" rx="12" fill="#1b1f28" stroke="rgba(230,192,122,.45)"/>
+      <text x="16" y="26" font-family="Outfit,sans-serif" font-size="11" letter-spacing="2" fill="#e6c07a">TEACHER NOTE</text>
+      <text x="16" y="50" font-family="Fraunces,serif" font-style="italic" font-size="15" fill="#f4efe6">Let the chamber</text>
+      <text x="16" y="70" font-family="Fraunces,serif" font-style="italic" font-size="15" fill="#f4efe6">finish before</text>
+      <text x="16" y="88" font-family="Fraunces,serif" font-style="italic" font-size="15" fill="#f4efe6">the turn.</text>
+    </g>
+  </g>
+  <text x="24" y="484" font-family="Outfit,sans-serif" font-size="12" fill="#cbbba6" letter-spacing="1.5">SAMPLE PREVIEW · ILLUSTRATIVE OVERLAYS, NOT LIVE SCORING</text>
+</svg>
+          </div>
+          <div class="dojo-side">
+            <h3>Form feedback preview</h3>
+            <div class="toggle-group" role="group" aria-label="Feedback layers">
+              <button class="toggle" type="button" data-layer="count" aria-pressed="true">
+                <span class="t-label"><strong>Slow Count</strong><small>Korean count cues, one beat at a time</small></span>
+                <span class="switch" aria-hidden="true"></span>
+              </button>
+              <button class="toggle" type="button" data-layer="ghost" aria-pressed="true">
+                <span class="t-label"><strong>Ghost Overlay</strong><small>The reference form, laid over yours</small></span>
+                <span class="switch" aria-hidden="true"></span>
+              </button>
+              <button class="toggle" type="button" data-layer="note" aria-pressed="true">
+                <span class="t-label"><strong>Teacher Note</strong><small>One quiet correction to carry forward</small></span>
+                <span class="switch" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="caption" aria-live="polite">
+              <span class="cap-label">Coaching caption</span>
+              <p id="dojo-caption"></p>
+              <p class="count-cue" id="count-cue"></p>
+            </div>
+          </div>
+        </div>
+        <p class="preview-note">Illustrative concept preview. Overlays and captions are sample content, not live scoring.</p>
+      </div>
+    </section>
+
+    <section class="section roster" id="roster" aria-labelledby="roster-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Character Roster</span>
+            <h2 id="roster-title">Nine guides, <em>nine ways to move.</em></h2>
+          </div>
+          <p class="lede">A fictional concept roster for the Sensai virtual dojo: form masters, weapons specialists, grapplers, a rhythm partner, and a young peer still chasing his black-belt test. Select any card for the full profile.</p>
+        </div>
+
+        <div class="filters" role="search" aria-label="Filter the roster">
+          <div class="filter-row">
+            <span class="filter-label" id="cat-label">Category</span>
+            <div class="filter-row" id="cat-pills" role="group" aria-labelledby="cat-label"></div>
+          </div>
+          <div class="filter-row">
+            <label class="filter-label" for="belt-filter">Belt</label>
+            <div class="field">
+              <select id="belt-filter"><option value="All">All belts</option></select>
+            </div>
+            <label class="filter-label" for="roster-search" style="width:auto;margin-left:8px">Search</label>
+            <div class="field" style="flex:1;min-width:220px">
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="M12.2 12.2L16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <input id="roster-search" type="search" placeholder="Search by name, style, pose…" autocomplete="off">
+            </div>
+          </div>
+        </div>
+        <div class="roster-meta">
+          <p id="roster-count" aria-live="polite">Showing 9 of 9 characters</p>
+          <button class="reset-btn" id="reset-filters" type="button" hidden>Reset filters</button>
+        </div>
+
+        <div class="grid" id="roster-grid"></div>
+        <p class="ratings-note">Style profile scores (Form / Speed / Control / Flow, out of 100) are conceptual archetype ratings used in the demo interface to contrast how each character moves and coaches—not competitive game-balance stats.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-hidden="true">
+  <path d="M32 8.5c11.2 0 19 7.6 19.6 16.8" stroke="#E3533A" stroke-width="2.7" stroke-linecap="round"/>
+  <path d="M49.2 31.8c-1.2 9.4-8.2 16.7-17.6 17.2-10.6.6-18.6-7.2-18.6-17.4 0-7.2 3.8-13.4 9.6-16.6" stroke="#F4EFE6" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="33.2" cy="28.2" r="1.7" fill="#E6C07A"/>
+  <path d="M33.2 31.4v8.2" stroke="#E6C07A" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M12 50.5h40" stroke="#E6C07A" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M16 50.5v5.2M32 50.5v5.2M48 50.5v5.2" stroke="#E6C07A" stroke-width="1.4" stroke-linecap="round"/>
+</svg>
+            <span class="wordmark">Sensai <span class="jp" lang="ja" aria-hidden="true">先生</span></span>
+          </div>
+          <p>Sensai is a fictional concept roster demo built for Xens.ai’s virtual dojo (<a href="https://github.com/CBchakravarthi/xens-ai-website">CBchakravarthi/xens-ai-website</a>). Every character, pose, and rating on this page is fictional and illustrative, not a real-world endorsement or a finalized launch asset. Real-world belts are awarded only by real instructors and dojangs.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="#overview">Overview</a>
+          <a href="#features">Features</a>
+          <a href="#dojo">Inside the Dojo</a>
+          <a href="#roster">Roster</a>
+          <a href="https://github.com/CBchakravarthi/xens-ai-website">GitHub repository</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>Xens.ai · Concept demo</span>
+        <span>A standalone concept demo page for the Sensai virtual dojo.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal" id="char-modal" hidden>
+    <div class="backdrop" data-close></div>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="m-name">
+      <button class="dialog-close" type="button" data-close aria-label="Close character details"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <div class="dialog-art" id="m-art"></div>
+      <div class="dialog-body">
+        <span class="eyebrow" id="m-cat"></span>
+        <h3 id="m-name"></h3>
+        <p class="title" id="m-title"></p>
+        <div class="chips" id="m-chips"></div>
+        <p id="m-beltnote" style="font-size:14px;color:var(--soft)"></p>
+        <h4>Signature pose</h4>
+        <p class="pose-name" id="m-posename"></p>
+        <p id="m-posedesc"></p>
+        <h4>Backstory</h4>
+        <p id="m-story"></p>
+        <h4>Dojo role</h4>
+        <p id="m-role"></p>
+        <h4>Training focus in Sensai</h4>
+        <p id="m-focus"></p>
+        <div class="dialog-nav">
+          <button class="nav-btn" type="button" data-prev><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Previous</button>
+          <span class="pos" id="m-pos" aria-live="polite"></span>
+          <button class="nav-btn" type="button" data-next>Next <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+window.__SENSAI_CHARS__ = [{"id": "jihoon", "num": 1, "name": "Master Ji-hoon Seo", "title": "Head Poomsae Guide", "role": "Primary v1 Form Instructor & Hall Keeper", "style": "World Taekwondo / Kukkiwon Poomsae (Taegeuk & Black-Belt Forms)", "styleShort": "World Taekwondo / Kukkiwon Poomsae", "belt": "6th Dan Black Belt", "beltNote": "Black belt with gold Dan bars", "beltShort": "6th Dan Black Belt", "category": "Forms & Mastery", "poseTitle": "Grounded Forward Stance (Ap Kubi Momtong Makgi)", "poseDesc": "Rooted in a long, low forward stance with the rear heel pressed flat into the wood floor and hips angled forty-five degrees. His left forearm cuts solidly across his solar plexus in an inner block while his right fist coils taut at the hip chamber; both ends of his black belt trail slightly from the snap of the turn.", "backstory": "Raised in the timber-floored dojangs outside Busan, Ji-hoon spent twenty-eight years refining classic Taegeuk forms before founding a small evening school for working adults and kids. He believes a loud room rarely teaches well, preferring unhurried counts and quiet corrections that let a student feel their own center of gravity. Inside Sensai, he is the first voice learners hear when the hall lights warm up—demanding honest posture, never rushing the next belt.", "focus": "Upper-body chambering, block height and wrist rotation, hip torque on transitions, facing alignment, and steady three-beat tempo (hana, dul, set).", "ratings": {"Form": 98, "Speed": 74, "Control": 96, "Flow": 92}}, {"id": "hana", "num": 2, "name": "Hana Sato", "title": "Edge & Alignment Specialist", "role": "Weapons Wing Instructor & Wrist-Path Mentor", "style": "Paired Curved Blades (Twin Geom & Jian Forms)", "styleShort": "Paired Curved Blades (Twin Geom & Jian)", "belt": "4th Dan Black Belt", "beltNote": "Black belt with gold Dan bars", "beltShort": "4th Dan Black Belt", "category": "Weapons", "poseTitle": "Crosswind Twin Draw", "poseDesc": "Knees coiled low in a diagonal lunging stance, torso twisted cleanly along the centerline to present a minimal profile. One sleek curved blade sweeps forward and low across the front guard while the second blade arcs high behind her shoulder, poised to turn a deflection into an immediate counter-line.", "backstory": "Trained originally in classical swordsmanship by her grandfather in Kyoto before studying Korean paired-blade choreography in Seoul, Hana treats steel as an honest mirror for posture. If a shoulder drifts a centimeter out of line, the blade tips betray it instantly. In the virtual dojo's eastern wing, she opens weapon fundamentals only once a student demonstrates calm breathing and clean empty-hand control.", "focus": "Shoulder stability, bilateral wrist tracking, clean diagonal lines, peripheral awareness, and tension-free transitions between sweeping arcs.", "ratings": {"Form": 93, "Speed": 91, "Control": 94, "Flow": 88}}, {"id": "tomasz", "num": 3, "name": "Tomasz Kowalski", "title": "Clinch & Breakfall Coach", "role": "Mat Wing Coach & Safe-Fall Instructor", "style": "Judo-Hapkido Throws, Clinch & Breakfalls", "styleShort": "Judo-Hapkido Throws, Clinch & Breakfalls", "belt": "3rd Dan Black Belt", "beltNote": "Black belt with gold Dan bars", "beltShort": "3rd Dan Black Belt", "category": "Strikes & Grappling", "poseTitle": "Anchored Collar Entry", "poseDesc": "Wide, heavy-hipped grappling posture with knees bent deep beneath the midline and spine braced forward like a coiled spring. His lead arm reaches high to secure an imaginary lapel line while his rear hand drops low to check the hip, chin tucked tight to protect the frame during off-balancing.", "backstory": "A former dockyard mechanic from Gdańsk who wandered into a neighborhood grappling club to fix a stiff back, Tomasz became the instructor beginners trust most when learning how to fall without fear. His philosophy is blunt and generous: before you learn to move someone else, learn how to greet the floor without hurting yourself. In Sensai's mat wing, he turns footwork and leverage into calm, repeatable mechanics.", "focus": "Center-of-mass lowering, posture integrity under reach, rotational entry geometry, grip-height discipline, and controlled recovery timing.", "ratings": {"Form": 88, "Speed": 76, "Control": 97, "Flow": 82}}, {"id": "priya", "num": 4, "name": "Priya Nair", "title": "Tempo & Rhythm Partner", "role": "Speed Drills, Timing & Sparring Rhythm Partner", "style": "Rapid Combinations & Switch Kicks", "styleShort": "Rapid Combinations & Switch Kicks", "belt": "2nd Dan Black Belt", "beltNote": "Black belt with gold Dan bars", "beltShort": "2nd Dan Black Belt", "category": "Strikes & Grappling", "poseTitle": "High Horizon Roundhouse", "poseDesc": "Balanced cleanly on the pivoted ball of her standing foot with her torso angled back for whip leverage. Her kicking leg snaps tall and razor-straight across a high horizontal line while both fists stay tucked near her jaw, crisp air streaks hinting at the speed of her snap-back recovery.", "backstory": "Growing up in Kochi studying rhythm percussion alongside after-school Taekwondo, Priya treats every combination like a syncopated drum phrase. She earned her reputation at collegiate tournaments by turning hesitant pauses into crisp three-beat exchanges that vanish before opponents reset. In Sensai, she leads lively tempo sessions that teach students to relax between bursts instead of staying tense the whole round.", "focus": "Beat-to-beat recovery, snap retraction, guard discipline during strikes, shoulder looseness, and reacting cleanly to audio/visual tempo cues.", "ratings": {"Form": 86, "Speed": 98, "Control": 85, "Flow": 90}}, {"id": "meiling", "num": 5, "name": "Master Mei-Ling Zhou", "title": "Breath & Structure Mentor", "role": "Inner Courtyard Mentor & Slow-Motion Form Guide", "style": "Internal Breath & Spiral Form (Taiji-Inspired)", "styleShort": "Internal Breath & Spiral Form (Taiji-Inspired)", "belt": "5th Dan Senior Master", "beltNote": "Charcoal-gold embroidered senior sash", "beltShort": "5th Dan Senior Master", "category": "Energy & Support", "poseTitle": "Spiral Crane Balance", "poseDesc": "Weight pooled softly over one rooted bent knee while the opposite foot rests delicately on its ball, spine floating tall as if suspended from the crown. Her open palms carve opposing sweeping curves around her torso, surrounded by subtle concentric spiral lines tracing breath and unhurried rotation.", "backstory": "Mei-Ling spent three decades teaching early-morning courtyard classes where grandparents, recovering athletes, and rigid competitors all moved side by side at half speed. She insists that speed hides small flaws, while slowness exposes every locked elbow and hurried breath. In Sensai's quiet garden wing, she unlocks the slowest practice counts in the hall, inviting learners to rebuild crisp forms from the inside out.", "focus": "Controlled slow-tempo execution, breath-paced transitions, relaxed shoulder stacking, spiral hip-to-wrist linkage, and continuous flow without dead stops.", "ratings": {"Form": 96, "Speed": 62, "Control": 99, "Flow": 99}}, {"id": "kenji", "num": 6, "name": "Kenji Takahashi", "title": "Reach & Footwork Master", "role": "Courtyard Weapons Master & Distance Instructor", "style": "Long Staff (Bo & Bong Forms)", "styleShort": "Long Staff (Bo & Bong Forms)", "belt": "4th Dan Black Belt", "beltNote": "Black belt with gold Dan bars", "beltShort": "4th Dan Black Belt", "category": "Weapons", "poseTitle": "Diagonal Horizon Sweep", "poseDesc": "Anchored in a broad, disciplined horse stance with thighs parallel and torso dead vertical. Both hands grip wide along a six-foot wooden staff held diagonally across his chest, rear elbow braced low and eyes fixed straight past the leading tip as a thin arc marks its sweeping clearance path.", "backstory": "An architectural woodworker by day and lifelong staff practitioner by evening, Kenji sees space the way a carpenter sees joinery—every angle carries weight. He joined the virtual dojo project because a simple wooden staff reveals whether a student turns from their hips or cheats with their wrists. When players step into the long pavilion, he turns wide, hesitant arcs into crisp, effortless sweeps.", "focus": "Two-handed coordination, wide-stance upper-body stillness, hip-driven leverage, clear spatial reach awareness, and balanced left/right symmetry.", "ratings": {"Form": 95, "Speed": 87, "Control": 92, "Flow": 91}}, {"id": "amara", "num": 7, "name": "Dr. Amara Okafor", "title": "Conditioning & Recovery Coach", "role": "Mobility, Injury Prevention & Warm-Up Guide", "style": "Joint Control, Meridians & Restorative Conditioning", "styleShort": "Joint Control, Meridians & Restorative Conditioning", "belt": "3rd Dan Black Belt", "beltNote": "Black belt with gold Dan bars", "beltShort": "3rd Dan Black Belt", "category": "Energy & Support", "poseTitle": "Precision Point Press", "poseDesc": "Composed, vertically stacked upright posture with soft knees and unhurried shoulders. Her rear hand settles near the floating ribs while her lead arm extends forward into a calm, precise open-palm and two-finger press, echoed by subtle golden meridian node markers tracing wrist, elbow, shoulder, and collarbone alignment.", "backstory": "A Lagos-born sports physical therapist who fell in love with joint-locking arts while helping injured fighters return to the mat, Amara bridges clinical anatomy with traditional dojo wisdom. She reminds impatient students that the best training streak is the one your joints can repeat next month without pain. Inside Sensai, she shapes daily warm-ups, cooldowns, and posture notes that keep home practice safe and sustainable.", "focus": "Joint-safe alignment angles, healthy wrist/elbow stacking, warm-up mobility rhythms, overextension warnings, and restorative recovery habits.", "ratings": {"Form": 91, "Speed": 75, "Control": 98, "Flow": 94}}, {"id": "leo", "num": 8, "name": "Leo Morales", "title": "Peer Benchmark & Spark", "role": "Story-Mode Training Peer & Motivation Spark", "style": "Dynamic Forms & Aerial Kicks", "styleShort": "Dynamic Forms & Aerial Kicks", "belt": "Red Belt (1st Gup)", "beltNote": "Deep vermilion-red belt", "beltShort": "Red Belt (1st Gup)", "category": "Rising", "poseTitle": "Ascending Sky Kick", "poseDesc": "Suspended mid-air in an angled flying kick, trailing knee tucked tight to his chest and lead leg rocketing diagonally upward. Both fists stay wrapped inward for balance while the loose tails of his red belt stream backwards across sharp horizontal speed streaks.", "backstory": "Seventeen and one stubborn month away from his school's black-belt test, Leo practices in his family garage between varsity track meets and evening dojang classes. He has all the spring and ambition in the world—and he is still learning from Master Seo that height never replaces clean landing control. As a peer in the virtual class row, he cheers players through rough days and keeps the dojo feeling alive and human.", "focus": "Energy control, pacing enthusiastic learners, holding crisp chambers before chasing height, recovery posture, and showing up consistently alongside peers.", "ratings": {"Form": 80, "Speed": 96, "Control": 77, "Flow": 93}}, {"id": "darius", "num": 9, "name": "Darius Haddad", "title": "Guard & Counter Tactician", "role": "Defensive Structure & Counter-Timing Guide", "style": "Iron Guard, Parries & Defensive Geometry", "styleShort": "Iron Guard, Parries & Defensive Geometry", "belt": "1st Dan Black Belt", "beltNote": "Black belt with gold Dan bar", "beltShort": "1st Dan Black Belt", "category": "Forms & Mastery", "poseTitle": "Iron Gate Back Stance", "poseDesc": "Settled cleanly into a compact 70/30 back stance with his weight loaded over the bent rear knee and his chin shielded behind angled double forearms. Every joint locks into a quiet geometric frame framed by subtle curved deflection arcs around his lead guard.", "backstory": "A civil engineer from Amman who earned his first Dan after years of rebuilding his habits from scratch, Darius loves the understated beauty of a clean block. Where newer students rush to throw the next strike, he pauses to study angles, distance, and the quiet split-second right after an opponent commits. In Sensai, he teaches calm eyes and compact guards that hold steady under pressure.", "focus": "High-guard consistency, elbow protection, clean parry trajectories, calm gaze alignment, and staying coiled without drifting off the centerline.", "ratings": {"Form": 92, "Speed": 81, "Control": 95, "Flow": 84}}];
+window.__SENSAI_POSES__ = {"jihoon": "<defs>\n<linearGradient id=\"steel\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbf7ee\"/><stop offset=\".55\" stop-color=\"#cfd5dc\"/><stop offset=\"1\" stop-color=\"#8f99a6\"/></linearGradient>\n<radialGradient id=\"rim\" cx=\"50%\" cy=\"42%\" r=\"55%\"><stop offset=\"0\" stop-color=\"#e6c07a\" stop-opacity=\".28\"/><stop offset=\".6\" stop-color=\"#e3533a\" stop-opacity=\".07\"/><stop offset=\"1\" stop-color=\"#e3533a\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"floorshadow\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#000\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0\"/></radialGradient>\n<linearGradient id=\"stagebg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1f2430\"/><stop offset=\"1\" stop-color=\"#14171e\"/></linearGradient>\n</defs><rect width=\"260\" height=\"220\" fill=\"url(#stagebg)\"/><rect width=\"260\" height=\"220\" fill=\"url(#rim)\"/><ellipse cx=\"130\" cy=\"194\" rx=\"78\" ry=\"9\" fill=\"url(#floorshadow)\"/><path d=\"M20 196 H240\" stroke=\"rgba(230,192,122,.18)\" stroke-width=\"1\"/>\n<g opacity=\".9\">\n  <path d=\"M150 96 C 176 84, 196 96, 190 116\" fill=\"none\" stroke=\"#e6c07a\" stroke-width=\"1.6\" stroke-dasharray=\"3 4\" stroke-linecap=\"round\"/>\n  <path d=\"M186 110 l6 7 l-9 1\" fill=\"none\" stroke=\"#e6c07a\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</g>\n<polygon points=\"112.8,129.2 78.5,155.7 89.5,172.3 127.2,150.8\" fill=\"#e6dccb\"/><circle cx=\"120\" cy=\"140\" r=\"13.0\" fill=\"#e6dccb\"/><circle cx=\"84\" cy=\"164\" r=\"10.0\" fill=\"#e6dccb\"/>\n<polygon points=\"77.9,156.1 45.7,184.4 54.3,195.6 90.1,171.9\" fill=\"#e6dccb\"/><circle cx=\"84\" cy=\"164\" r=\"10.0\" fill=\"#e6dccb\"/><circle cx=\"50\" cy=\"190\" r=\"7.0\" fill=\"#e6dccb\"/>\n<path d=\"M40 187 q-4 8 8 8 l16 0 q4 -1 2 -6 l-8 -4 z\" fill=\"#e3bd97\"/>\n<polygon points=\"126.8,149.9 156.9,173.7 171.1,158.3 145.2,130.1\" fill=\"#e6dccb\"/><circle cx=\"136\" cy=\"140\" r=\"13.5\" fill=\"#e6dccb\"/><circle cx=\"164\" cy=\"166\" r=\"10.5\" fill=\"#e6dccb\"/>\n<polygon points=\"157.4,174.2 189.6,195.5 198.4,184.5 170.6,157.8\" fill=\"#e6dccb\"/><circle cx=\"164\" cy=\"166\" r=\"10.5\" fill=\"#e6dccb\"/><circle cx=\"194\" cy=\"190\" r=\"7.0\" fill=\"#e6dccb\"/>\n<path d=\"M190 186 q12 -2 20 4 q3 5 -4 6 l-18 0 q-4 -4 2 -10 z\" fill=\"#e3bd97\"/>\n<polygon points=\"120.3,74.9 100.1,100.6 111.9,111.4 135.7,89.1\" fill=\"#f1e9db\"/><circle cx=\"128\" cy=\"82\" r=\"10.5\" fill=\"#f1e9db\"/><circle cx=\"106\" cy=\"106\" r=\"8.0\" fill=\"#f1e9db\"/>\n<polygon points=\"102.2,113.0 125.1,123.3 130.9,112.7 109.8,99.0\" fill=\"#f1e9db\"/><circle cx=\"106\" cy=\"106\" r=\"8.0\" fill=\"#f1e9db\"/><circle cx=\"128\" cy=\"118\" r=\"6.0\" fill=\"#f1e9db\"/>\n<circle cx=\"132\" cy=\"119\" r=\"7\" fill=\"#e3bd97\"/>\n<path d=\"M108 72 Q128.0 65.0 148 74 L142 140 Q128.0 144.0 114 140 Z\" fill=\"#f6f0e5\"/>\n<path d=\"M119 74 L128 112 L123 112\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M137 74 L125 106\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M122 72 q6 5 12 0\" fill=\"none\" stroke=\"#cfa57f\" stroke-width=\"1.4\"/>\n<polygon points=\"138.8,89.0 153.0,109.8 167.0,102.2 157.2,79.0\" fill=\"#f1e9db\"/><circle cx=\"148\" cy=\"84\" r=\"10.5\" fill=\"#f1e9db\"/><circle cx=\"160\" cy=\"106\" r=\"8.0\" fill=\"#f1e9db\"/>\n<polygon points=\"162.5,98.4 138.1,91.8 133.9,104.2 157.5,113.6\" fill=\"#f1e9db\"/><circle cx=\"160\" cy=\"106\" r=\"8.0\" fill=\"#f1e9db\"/><circle cx=\"136\" cy=\"98\" r=\"6.5\" fill=\"#f1e9db\"/>\n<path d=\"M124 92 L 140 92 L 140 104 L 124 104 Z\" fill=\"#e3bd97\" rx=\"3\"/>\n<rect x=\"123\" y=\"91\" width=\"18\" height=\"14\" rx=\"4\" fill=\"#e3bd97\"/>\n<path d=\"M113 123 L143 123 L143 133 L113 133 Z\" fill=\"#14110d\"/><rect x=\"123.0\" y=\"123.0\" width=\"10\" height=\"10\" rx=\"2.5\" fill=\"#14110d\" stroke=\"rgba(244,239,230,.18)\" stroke-width=\".8\"/><path d=\"M114 132 Q111.0 149.0 104 166 L98 168 Q104.0 150.0 109 132 Z\" fill=\"#14110d\"/><path d=\"M118 133 Q117.0 151.5 112 170 L106 172 Q110.0 152.5 113 133 Z\" fill=\"#14110d\"/><rect x=\"134\" y=\"124.0\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/><rect x=\"134\" y=\"126.6\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/><rect x=\"134\" y=\"129.2\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/>\n<rect x=\"122\" y=\"59\" width=\"10\" height=\"12\" rx=\"3\" fill=\"#cfa57f\"/><ellipse cx=\"127\" cy=\"50\" rx=\"12.5\" ry=\"15\" fill=\"#e3bd97\" transform=\"rotate(0 127 50)\"/>\n<path d=\"M116 44 q11 -8 22 0 q-2 -10 -11 -10 q-9 0 -11 10z\" fill=\"#1a140e\"/>\n", "hana": "<defs>\n<linearGradient id=\"steel\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbf7ee\"/><stop offset=\".55\" stop-color=\"#cfd5dc\"/><stop offset=\"1\" stop-color=\"#8f99a6\"/></linearGradient>\n<radialGradient id=\"rim\" cx=\"50%\" cy=\"42%\" r=\"55%\"><stop offset=\"0\" stop-color=\"#e6c07a\" stop-opacity=\".28\"/><stop offset=\".6\" stop-color=\"#e3533a\" stop-opacity=\".07\"/><stop offset=\"1\" stop-color=\"#e3533a\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"floorshadow\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#000\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0\"/></radialGradient>\n<linearGradient id=\"stagebg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1f2430\"/><stop offset=\"1\" stop-color=\"#14171e\"/></linearGradient>\n</defs><rect width=\"260\" height=\"220\" fill=\"url(#stagebg)\"/><rect width=\"260\" height=\"220\" fill=\"url(#rim)\"/><ellipse cx=\"130\" cy=\"194\" rx=\"78\" ry=\"9\" fill=\"url(#floorshadow)\"/><path d=\"M20 196 H240\" stroke=\"rgba(230,192,122,.18)\" stroke-width=\"1\"/>\n<g fill=\"none\" stroke=\"#e6c07a\" stroke-width=\"1.4\" stroke-linecap=\"round\" opacity=\".75\">\n  <path d=\"M196 150 C 214 138, 226 120, 224 100\" stroke-dasharray=\"2 5\"/>\n  <path d=\"M40 60 C 52 40, 78 30, 100 36\" stroke-dasharray=\"2 5\"/>\n</g>\n<!-- rear blade, high behind shoulder -->\n<path d=\"M118 92 C 104 78, 84 62, 58 50 C 70 66, 90 84, 112 98 Z\" fill=\"url(#steel)\" stroke=\"#f4efe6\" stroke-width=\".8\" stroke-linejoin=\"round\"/>\n<path d=\"M112 96 L 122 90\" stroke=\"#3a2a1a\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n<polygon points=\"117.2,129.4 90.7,153.3 101.3,166.7 130.8,146.6\" fill=\"#e6dccb\"/><circle cx=\"124\" cy=\"138\" r=\"11.0\" fill=\"#e6dccb\"/><circle cx=\"96\" cy=\"160\" r=\"8.5\" fill=\"#e6dccb\"/>\n<polygon points=\"89.6,154.4 65.5,186.1 74.5,193.9 102.4,165.6\" fill=\"#e6dccb\"/><circle cx=\"96\" cy=\"160\" r=\"8.5\" fill=\"#e6dccb\"/><circle cx=\"70\" cy=\"190\" r=\"6.0\" fill=\"#e6dccb\"/>\n<path d=\"M60 187 q-3 8 8 8 l14 0 q3 -2 1 -6 l-8 -4z\" fill=\"#e3bd97\"/>\n<polygon points=\"131.6,147.6 163.0,165.5 173.0,150.5 144.4,128.4\" fill=\"#e6dccb\"/><circle cx=\"138\" cy=\"138\" r=\"11.5\" fill=\"#e6dccb\"/><circle cx=\"168\" cy=\"158\" r=\"9.0\" fill=\"#e6dccb\"/>\n<polygon points=\"161.2,163.9 191.5,194.0 200.5,186.0 174.8,152.1\" fill=\"#e6dccb\"/><circle cx=\"168\" cy=\"158\" r=\"9.0\" fill=\"#e6dccb\"/><circle cx=\"196\" cy=\"190\" r=\"6.0\" fill=\"#e6dccb\"/>\n<path d=\"M192 186 q12 -2 20 4 q3 5 -4 6 l-18 0 q-4 -4 2 -10z\" fill=\"#e3bd97\"/>\n<polygon points=\"112.0,80.0 105.7,96.9 118.3,103.1 128.0,88.0\" fill=\"#f1e9db\"/><circle cx=\"120\" cy=\"84\" r=\"9.0\" fill=\"#f1e9db\"/><circle cx=\"112\" cy=\"100\" r=\"7.0\" fill=\"#f1e9db\"/>\n<polygon points=\"117.6,104.2 122.4,95.3 113.6,88.7 106.4,95.8\" fill=\"#f1e9db\"/><circle cx=\"112\" cy=\"100\" r=\"7.0\" fill=\"#f1e9db\"/><circle cx=\"118\" cy=\"92\" r=\"5.5\" fill=\"#f1e9db\"/>\n<circle cx=\"119\" cy=\"93\" r=\"6\" fill=\"#e3bd97\"/>\n<path d=\"M110 76 Q128.0 67.0 146 74 L144 138 Q131.0 142.0 118 138 Z\" fill=\"#e6dccb\"/>\n<path d=\"M119 76 L132 112 L127 112\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M137 76 L129 106\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M122 74 q6 5 12 0\" fill=\"none\" stroke=\"#cfa57f\" stroke-width=\"1.4\"/>\n<polygon points=\"137.9,90.7 161.3,109.2 170.7,98.8 150.1,77.3\" fill=\"#f1e9db\"/><circle cx=\"144\" cy=\"84\" r=\"9.0\" fill=\"#f1e9db\"/><circle cx=\"166\" cy=\"104\" r=\"7.0\" fill=\"#f1e9db\"/>\n<polygon points=\"162.5,110.0 187.5,122.3 192.5,113.7 169.5,98.0\" fill=\"#f1e9db\"/><circle cx=\"166\" cy=\"104\" r=\"7.0\" fill=\"#f1e9db\"/><circle cx=\"190\" cy=\"118\" r=\"5.0\" fill=\"#f1e9db\"/>\n<circle cx=\"192\" cy=\"119\" r=\"5.5\" fill=\"#e3bd97\"/>\n<!-- front blade, low forward -->\n<path d=\"M196 121 C 212 128, 230 140, 244 158 C 226 150, 208 140, 192 128 Z\" fill=\"url(#steel)\" stroke=\"#f4efe6\" stroke-width=\".8\" stroke-linejoin=\"round\"/>\n<path d=\"M190 118 L 199 124\" stroke=\"#3a2a1a\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n<path d=\"M117 121 L145 121 L145 131 L117 131 Z\" fill=\"#14110d\"/><rect x=\"126.0\" y=\"121.0\" width=\"10\" height=\"10\" rx=\"2.5\" fill=\"#14110d\" stroke=\"rgba(244,239,230,.18)\" stroke-width=\".8\"/><path d=\"M143 130 Q151.5 145.0 156 160 L162 160 Q150.5 145.0 138 130 Z\" fill=\"#14110d\"/><path d=\"M140 131 Q147.0 147.5 150 164 L156 165 Q146.0 148.0 135 131 Z\" fill=\"#14110d\"/><rect x=\"136\" y=\"122.0\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/><rect x=\"136\" y=\"124.6\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/>\n<rect x=\"121\" y=\"60.5\" width=\"10\" height=\"12\" rx=\"3\" fill=\"#cfa57f\"/><ellipse cx=\"126\" cy=\"52\" rx=\"12\" ry=\"14.5\" fill=\"#e3bd97\" transform=\"rotate(0 126 52)\"/>\n<path d=\"M114 48 q10 -12 24 -2 q2 10 -2 16 q-2 -10 -10 -10 q-8 0 -10 8 q-4 -6 -2 -12z\" fill=\"#1a140e\"/>\n<path d=\"M136 50 q8 8 6 22 q-4 -2 -5 -10z\" fill=\"#1a140e\"/>\n<circle cx=\"139\" cy=\"46\" r=\"4\" fill=\"#1a140e\"/>\n", "tomasz": "<defs>\n<linearGradient id=\"steel\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbf7ee\"/><stop offset=\".55\" stop-color=\"#cfd5dc\"/><stop offset=\"1\" stop-color=\"#8f99a6\"/></linearGradient>\n<radialGradient id=\"rim\" cx=\"50%\" cy=\"42%\" r=\"55%\"><stop offset=\"0\" stop-color=\"#e6c07a\" stop-opacity=\".28\"/><stop offset=\".6\" stop-color=\"#e3533a\" stop-opacity=\".07\"/><stop offset=\"1\" stop-color=\"#e3533a\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"floorshadow\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#000\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0\"/></radialGradient>\n<linearGradient id=\"stagebg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1f2430\"/><stop offset=\"1\" stop-color=\"#14171e\"/></linearGradient>\n</defs><rect width=\"260\" height=\"220\" fill=\"url(#stagebg)\"/><rect width=\"260\" height=\"220\" fill=\"url(#rim)\"/><ellipse cx=\"130\" cy=\"194\" rx=\"78\" ry=\"9\" fill=\"url(#floorshadow)\"/><path d=\"M20 196 H240\" stroke=\"rgba(230,192,122,.18)\" stroke-width=\"1\"/>\n<g fill=\"none\" stroke=\"#e6c07a\" stroke-width=\"1.4\" opacity=\".6\" stroke-linecap=\"round\">\n  <path d=\"M60 176 C 90 168, 170 168, 204 176\" stroke-dasharray=\"2 5\"/>\n</g>\n<polygon points=\"106.3,132.1 73.4,148.9 82.6,171.1 117.7,159.9\" fill=\"#e6dccb\"/><circle cx=\"112\" cy=\"146\" r=\"15.0\" fill=\"#e6dccb\"/><circle cx=\"78\" cy=\"160\" r=\"12.0\" fill=\"#e6dccb\"/>\n<polygon points=\"68.0,153.3 51.3,185.6 64.7,194.4 88.0,166.7\" fill=\"#e6dccb\"/><circle cx=\"78\" cy=\"160\" r=\"12.0\" fill=\"#e6dccb\"/><circle cx=\"58\" cy=\"190\" r=\"8.0\" fill=\"#e6dccb\"/>\n<path d=\"M46 187 q-4 8 8 8 l18 0 q4 -1 2 -6 l-9 -4z\" fill=\"#e3bd97\"/>\n<polygon points=\"140.6,160.0 177.7,171.2 186.3,148.8 151.4,132.0\" fill=\"#e6dccb\"/><circle cx=\"146\" cy=\"146\" r=\"15.0\" fill=\"#e6dccb\"/><circle cx=\"182\" cy=\"160\" r=\"12.0\" fill=\"#e6dccb\"/>\n<polygon points=\"172.0,166.7 195.3,194.4 208.7,185.6 192.0,153.3\" fill=\"#e6dccb\"/><circle cx=\"182\" cy=\"160\" r=\"12.0\" fill=\"#e6dccb\"/><circle cx=\"202\" cy=\"190\" r=\"8.0\" fill=\"#e6dccb\"/>\n<path d=\"M198 186 q12 -2 22 4 q3 5 -4 6 l-20 0 q-4 -4 2 -10z\" fill=\"#e3bd97\"/>\n<path d=\"M104 150 q26 12 52 0 l-2 8 q-24 10 -48 0z\" fill=\"#e6dccb\"/>\n<!-- rear hand drops low to check the hip -->\n<polygon points=\"140.3,102.2 156.4,122.8 171.6,113.2 159.7,89.8\" fill=\"#f1e9db\"/><circle cx=\"150\" cy=\"96\" r=\"11.5\" fill=\"#f1e9db\"/><circle cx=\"164\" cy=\"118\" r=\"9.0\" fill=\"#f1e9db\"/>\n<polygon points=\"157.2,112.1 144.7,129.4 155.3,138.6 170.8,123.9\" fill=\"#f1e9db\"/><circle cx=\"164\" cy=\"118\" r=\"9.0\" fill=\"#f1e9db\"/><circle cx=\"150\" cy=\"134\" r=\"7.0\" fill=\"#f1e9db\"/>\n<circle cx=\"148\" cy=\"135\" r=\"7\" fill=\"#e3bd97\"/>\n<g transform=\"rotate(14 124 112)\">\n<path d=\"M98 86 Q125.0 77.0 152 84 L148 148 Q126.0 152.0 104 148 Z\" fill=\"#f6f0e5\"/>\n<path d=\"M116 87 L128 124 L123 124\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M134 87 L125 118\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M119 85 q6 5 12 0\" fill=\"none\" stroke=\"#cfa57f\" stroke-width=\"1.4\"/>\n<!-- lead arm reaches high and forward to secure the lapel line -->\n<polygon points=\"96.4,83.9 79.6,96.1 88.4,111.9 107.6,104.1\" fill=\"#f1e9db\"/><circle cx=\"102\" cy=\"94\" r=\"11.5\" fill=\"#f1e9db\"/><circle cx=\"84\" cy=\"104\" r=\"9.0\" fill=\"#f1e9db\"/>\n<polygon points=\"91.2,98.6 71.2,76.1 60.8,83.9 76.8,109.4\" fill=\"#f1e9db\"/><circle cx=\"84\" cy=\"104\" r=\"9.0\" fill=\"#f1e9db\"/><circle cx=\"66\" cy=\"80\" r=\"6.5\" fill=\"#f1e9db\"/>\n<path d=\"M60 78 q-2 -10 6 -12 q6 2 5 9 l-3 7 q-6 3 -8 -4z\" fill=\"#e3bd97\"/>\n<path d=\"M62 70 q8 -4 12 2\" stroke=\"#cfa57f\" stroke-width=\"1.4\" fill=\"none\"/>\n<path d=\"M104 129 L149 129 L149 139 L104 139 Z\" fill=\"#14110d\"/><rect x=\"121.5\" y=\"129.0\" width=\"10\" height=\"10\" rx=\"2.5\" fill=\"#14110d\" stroke=\"rgba(244,239,230,.18)\" stroke-width=\".8\"/><path d=\"M107 138 Q105.5 155.0 100 172 L94 173 Q98.5 155.5 102 138 Z\" fill=\"#14110d\"/><path d=\"M112 139 Q112.0 157.5 108 176 L102 177 Q105.0 158.0 107 139 Z\" fill=\"#14110d\"/><rect x=\"140\" y=\"130.0\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/><rect x=\"140\" y=\"132.6\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/>\n</g>\n<rect x=\"111\" y=\"71\" width=\"10\" height=\"12\" rx=\"3\" fill=\"#cfa57f\"/><ellipse cx=\"116\" cy=\"62\" rx=\"13\" ry=\"15\" fill=\"#e3bd97\" transform=\"rotate(12 116 62)\"/>\n<path d=\"M103 58 q10 -10 24 -3 q1 -9 -11 -10 q-11 0 -13 13z\" fill=\"#2a2118\"/>\n", "priya": "<defs>\n<linearGradient id=\"steel\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbf7ee\"/><stop offset=\".55\" stop-color=\"#cfd5dc\"/><stop offset=\"1\" stop-color=\"#8f99a6\"/></linearGradient>\n<radialGradient id=\"rim\" cx=\"50%\" cy=\"42%\" r=\"55%\"><stop offset=\"0\" stop-color=\"#e6c07a\" stop-opacity=\".28\"/><stop offset=\".6\" stop-color=\"#e3533a\" stop-opacity=\".07\"/><stop offset=\"1\" stop-color=\"#e3533a\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"floorshadow\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#000\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0\"/></radialGradient>\n<linearGradient id=\"stagebg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1f2430\"/><stop offset=\"1\" stop-color=\"#14171e\"/></linearGradient>\n</defs><rect width=\"260\" height=\"220\" fill=\"url(#stagebg)\"/><rect width=\"260\" height=\"220\" fill=\"url(#rim)\"/><ellipse cx=\"130\" cy=\"194\" rx=\"78\" ry=\"9\" fill=\"url(#floorshadow)\"/><path d=\"M20 196 H240\" stroke=\"rgba(230,192,122,.18)\" stroke-width=\"1\"/>\n<g fill=\"none\" stroke=\"#e3533a\" stroke-width=\"1.8\" stroke-linecap=\"round\" opacity=\".85\">\n  <path d=\"M214 70 C 232 84, 236 112, 224 132\"/>\n  <path d=\"M204 62 C 226 74, 232 104, 218 128\" opacity=\".5\"/>\n  <path d=\"M60 120 h22 M52 132 h18 M64 144 h16\" stroke=\"#e6c07a\" opacity=\".8\"/>\n</g>\n<!-- standing leg -->\n<polygon points=\"112.3,135.5 109.2,164.1 126.8,167.9 135.7,140.5\" fill=\"#e6dccb\"/><circle cx=\"124\" cy=\"138\" r=\"12.0\" fill=\"#e6dccb\"/><circle cx=\"118\" cy=\"166\" r=\"9.0\" fill=\"#e6dccb\"/>\n<polygon points=\"109.3,163.8 106.2,188.5 117.8,191.5 126.7,168.2\" fill=\"#e6dccb\"/><circle cx=\"118\" cy=\"166\" r=\"9.0\" fill=\"#e6dccb\"/><circle cx=\"112\" cy=\"190\" r=\"6.0\" fill=\"#e6dccb\"/>\n<path d=\"M100 188 q-2 7 8 7 l14 0 q4 -2 1 -6 l-8 -3z\" fill=\"#e3bd97\"/>\n<ellipse cx=\"112\" cy=\"192\" rx=\"7\" ry=\"3\" fill=\"#cfa57f\"/>\n<!-- kicking leg horizontal high -->\n<polygon points=\"137.1,146.8 173.9,126.1 166.1,109.9 126.9,125.2\" fill=\"#e6dccb\"/><circle cx=\"132\" cy=\"136\" r=\"12.0\" fill=\"#e6dccb\"/><circle cx=\"170\" cy=\"118\" r=\"9.0\" fill=\"#e6dccb\"/>\n<polygon points=\"173.0,126.5 211.8,109.2 208.2,98.8 167.0,109.5\" fill=\"#e6dccb\"/><circle cx=\"170\" cy=\"118\" r=\"9.0\" fill=\"#e6dccb\"/><circle cx=\"210\" cy=\"104\" r=\"5.5\" fill=\"#e6dccb\"/>\n<path d=\"M208 98 q12 -6 20 -2 q2 5 -6 8 l-14 4 q-5 -3 0 -10z\" fill=\"#e3bd97\"/>\n<!-- torso leaning back -->\n<polygon points=\"104.6,74.8 92.3,96.0 103.7,104.0 119.4,85.2\" fill=\"#f1e9db\"/><circle cx=\"112\" cy=\"80\" r=\"9.0\" fill=\"#f1e9db\"/><circle cx=\"98\" cy=\"100\" r=\"7.0\" fill=\"#f1e9db\"/>\n<polygon points=\"102.5,105.4 113.5,94.2 106.5,85.8 93.5,94.6\" fill=\"#f1e9db\"/><circle cx=\"98\" cy=\"100\" r=\"7.0\" fill=\"#f1e9db\"/><circle cx=\"110\" cy=\"90\" r=\"5.5\" fill=\"#f1e9db\"/>\n<circle cx=\"112\" cy=\"88\" r=\"6\" fill=\"#e3bd97\"/>\n<path d=\"M104 72 Q122.0 59.0 140 66 L140 136 Q127.0 144.0 114 140 Z\" fill=\"#f6f0e5\"/>\n<path d=\"M113 70 L128 112 L123 112\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M131 70 L125 106\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M116 68 q6 5 12 0\" fill=\"none\" stroke=\"#cfa57f\" stroke-width=\"1.4\"/>\n<polygon points=\"130.5,79.0 144.2,95.9 155.8,88.1 145.5,69.0\" fill=\"#f1e9db\"/><circle cx=\"138\" cy=\"74\" r=\"9.0\" fill=\"#f1e9db\"/><circle cx=\"150\" cy=\"92\" r=\"7.0\" fill=\"#f1e9db\"/>\n<polygon points=\"154.5,86.6 141.5,77.8 134.5,86.2 145.5,97.4\" fill=\"#f1e9db\"/><circle cx=\"150\" cy=\"92\" r=\"7.0\" fill=\"#f1e9db\"/><circle cx=\"138\" cy=\"82\" r=\"5.5\" fill=\"#f1e9db\"/>\n<circle cx=\"136\" cy=\"80\" r=\"6\" fill=\"#e3bd97\"/>\n<path d=\"M113 121 L141 119 L141 129 L113 131 Z\" fill=\"#14110d\"/><rect x=\"122.0\" y=\"120.0\" width=\"10\" height=\"10\" rx=\"2.5\" fill=\"#14110d\" stroke=\"rgba(244,239,230,.18)\" stroke-width=\".8\"/><path d=\"M114 130 Q111.0 144.0 104 158 L98 158 Q104.0 144.0 109 130 Z\" fill=\"#14110d\"/><path d=\"M118 130 Q117.0 146.0 112 162 L106 163 Q110.0 146.5 113 130 Z\" fill=\"#14110d\"/><rect x=\"132\" y=\"120.0\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/><rect x=\"132\" y=\"122.6\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/>\n<rect x=\"111\" y=\"54.5\" width=\"10\" height=\"12\" rx=\"3\" fill=\"#cfa57f\"/><ellipse cx=\"116\" cy=\"46\" rx=\"12\" ry=\"14.5\" fill=\"#e3bd97\" transform=\"rotate(-8 116 46)\"/>\n<path d=\"M104 42 q10 -12 24 -3 q-1 -8 -12 -9 q-10 0 -12 12z\" fill=\"#1a140e\"/>\n<path d=\"M106 44 q-10 10 -8 30 q5 -4 6 -14 q2 -8 6 -12z\" fill=\"#1a140e\"/>\n", "meiling": "<defs>\n<linearGradient id=\"steel\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbf7ee\"/><stop offset=\".55\" stop-color=\"#cfd5dc\"/><stop offset=\"1\" stop-color=\"#8f99a6\"/></linearGradient>\n<radialGradient id=\"rim\" cx=\"50%\" cy=\"42%\" r=\"55%\"><stop offset=\"0\" stop-color=\"#e6c07a\" stop-opacity=\".28\"/><stop offset=\".6\" stop-color=\"#e3533a\" stop-opacity=\".07\"/><stop offset=\"1\" stop-color=\"#e3533a\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"floorshadow\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#000\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0\"/></radialGradient>\n<linearGradient id=\"stagebg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1f2430\"/><stop offset=\"1\" stop-color=\"#14171e\"/></linearGradient>\n</defs><rect width=\"260\" height=\"220\" fill=\"url(#stagebg)\"/><rect width=\"260\" height=\"220\" fill=\"url(#rim)\"/><ellipse cx=\"130\" cy=\"194\" rx=\"78\" ry=\"9\" fill=\"url(#floorshadow)\"/><path d=\"M20 196 H240\" stroke=\"rgba(230,192,122,.18)\" stroke-width=\"1\"/>\n<g fill=\"none\" stroke=\"#e6c07a\" stroke-linecap=\"round\">\n  <path d=\"M128 112 m-62 0 a62 40 0 1 0 124 0 a62 40 0 1 0 -124 0\" stroke-width=\"1.3\" opacity=\".55\" stroke-dasharray=\"1 6\"/>\n  <path d=\"M128 112 m-46 0 a46 30 0 1 1 92 0 a46 30 0 1 1 -92 0\" stroke-width=\"1.5\" opacity=\".7\"/>\n  <path d=\"M128 112 m-30 0 a30 20 0 1 0 60 0 a30 20 0 1 0 -60 0\" stroke-width=\"1.2\" opacity=\".45\" stroke-dasharray=\"4 5\"/>\n  <path d=\"M176 84 q10 4 8 14\" stroke-width=\"1.5\" opacity=\".8\"/>\n  <path d=\"M80 138 q-8 -6 -4 -14\" stroke-width=\"1.5\" opacity=\".8\"/>\n</g>\n<!-- rooted bent leg -->\n<polygon points=\"115.4,134.3 104.1,161.7 119.9,170.3 136.6,145.7\" fill=\"#e6dccb\"/><circle cx=\"126\" cy=\"140\" r=\"12.0\" fill=\"#e6dccb\"/><circle cx=\"112\" cy=\"166\" r=\"9.0\" fill=\"#e6dccb\"/>\n<polygon points=\"103.1,164.5 102.1,189.0 113.9,191.0 120.9,167.5\" fill=\"#e6dccb\"/><circle cx=\"112\" cy=\"166\" r=\"9.0\" fill=\"#e6dccb\"/><circle cx=\"108\" cy=\"190\" r=\"6.0\" fill=\"#e6dccb\"/>\n<path d=\"M96 188 q-2 7 8 7 l16 0 q3 -2 1 -6 l-9 -3z\" fill=\"#e3bd97\"/>\n<!-- other foot on ball, lifted knee -->\n<polygon points=\"129.8,147.8 151.3,161.9 160.7,150.1 142.2,132.2\" fill=\"#e6dccb\"/><circle cx=\"136\" cy=\"140\" r=\"10.0\" fill=\"#e6dccb\"/><circle cx=\"156\" cy=\"156\" r=\"7.5\" fill=\"#e6dccb\"/>\n<polygon points=\"148.7,154.2 145.1,178.8 154.9,181.2 163.3,157.8\" fill=\"#e6dccb\"/><circle cx=\"156\" cy=\"156\" r=\"7.5\" fill=\"#e6dccb\"/><circle cx=\"150\" cy=\"180\" r=\"5.0\" fill=\"#e6dccb\"/>\n<path d=\"M146 178 q-2 8 6 10 q6 -2 4 -8z\" fill=\"#e3bd97\"/>\n<!-- arms sweeping opposing curves -->\n<polygon points=\"104.2,73.1 81.5,94.6 90.5,105.4 115.8,86.9\" fill=\"#f1e9db\"/><circle cx=\"110\" cy=\"80\" r=\"9.0\" fill=\"#f1e9db\"/><circle cx=\"86\" cy=\"100\" r=\"7.0\" fill=\"#f1e9db\"/>\n<polygon points=\"79.9,103.4 93.6,124.4 102.4,119.6 92.1,96.6\" fill=\"#f1e9db\"/><circle cx=\"86\" cy=\"100\" r=\"7.0\" fill=\"#f1e9db\"/><circle cx=\"98\" cy=\"122\" r=\"5.0\" fill=\"#f1e9db\"/>\n<path d=\"M94 120 q4 10 12 8 q4 -6 -2 -12z\" fill=\"#e3bd97\"/>\n<path d=\"M108 70 Q127.0 63.0 146 70 L142 140 Q128.0 144.0 114 140 Z\" fill=\"#efe6d6\"/>\n<path d=\"M119 72 L128 104 L137 72\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\"/>\n<polygon points=\"142.2,88.2 169.1,98.4 174.9,85.6 149.8,71.8\" fill=\"#f1e9db\"/><circle cx=\"146\" cy=\"80\" r=\"9.0\" fill=\"#f1e9db\"/><circle cx=\"172\" cy=\"92\" r=\"7.0\" fill=\"#f1e9db\"/>\n<polygon points=\"178.6,89.6 168.7,68.3 159.3,71.7 165.4,94.4\" fill=\"#f1e9db\"/><circle cx=\"172\" cy=\"92\" r=\"7.0\" fill=\"#f1e9db\"/><circle cx=\"164\" cy=\"70\" r=\"5.0\" fill=\"#f1e9db\"/>\n<path d=\"M160 70 q2 -10 10 -8 q4 6 -2 12z\" fill=\"#e3bd97\"/>\n<!-- charcoal-gold senior sash -->\n<path d=\"M113 124 L143 124 L143 134 L113 134 Z\" fill=\"#2c2824\"/>\n<path d=\"M113 127.5 L143 127.5\" stroke=\"#e6c07a\" stroke-width=\"1.2\"/>\n<path d=\"M113 131 L143 131\" stroke=\"#e6c07a\" stroke-width=\".8\" opacity=\".8\"/>\n<rect x=\"123\" y=\"123\" width=\"10\" height=\"12\" rx=\"2.5\" fill=\"#2c2824\" stroke=\"#e6c07a\" stroke-width=\".8\"/>\n<path d=\"M124 135 Q120 156 116 168 L122 168 Q127 156 130 135 Z\" fill=\"#2c2824\"/>\n<path d=\"M131 135 Q134 156 136 170 L142 169 Q139 154 136 135 Z\" fill=\"#2c2824\"/>\n<path d=\"M118 164 l1 -8 M138 165 l-1 -8\" stroke=\"#e6c07a\" stroke-width=\"1\"/>\n<rect x=\"122\" y=\"54.5\" width=\"10\" height=\"12\" rx=\"3\" fill=\"#cfa57f\"/><ellipse cx=\"127\" cy=\"46\" rx=\"12\" ry=\"14.5\" fill=\"#e3bd97\" transform=\"rotate(0 127 46)\"/>\n<path d=\"M115 42 q12 -12 24 0 q0 -10 -12 -11 q-12 1 -12 11z\" fill=\"#1a140e\"/>\n<circle cx=\"127\" cy=\"30\" r=\"4.5\" fill=\"#1a140e\"/>\n<path d=\"M139 44 q6 12 2 26\" stroke=\"#1a140e\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n", "kenji": "<defs>\n<linearGradient id=\"steel\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbf7ee\"/><stop offset=\".55\" stop-color=\"#cfd5dc\"/><stop offset=\"1\" stop-color=\"#8f99a6\"/></linearGradient>\n<radialGradient id=\"rim\" cx=\"50%\" cy=\"42%\" r=\"55%\"><stop offset=\"0\" stop-color=\"#e6c07a\" stop-opacity=\".28\"/><stop offset=\".6\" stop-color=\"#e3533a\" stop-opacity=\".07\"/><stop offset=\"1\" stop-color=\"#e3533a\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"floorshadow\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#000\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0\"/></radialGradient>\n<linearGradient id=\"stagebg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1f2430\"/><stop offset=\"1\" stop-color=\"#14171e\"/></linearGradient>\n</defs><rect width=\"260\" height=\"220\" fill=\"url(#stagebg)\"/><rect width=\"260\" height=\"220\" fill=\"url(#rim)\"/><ellipse cx=\"130\" cy=\"194\" rx=\"78\" ry=\"9\" fill=\"url(#floorshadow)\"/><path d=\"M20 196 H240\" stroke=\"rgba(230,192,122,.18)\" stroke-width=\"1\"/>\n<!-- sweep arc of staff tip -->\n<path d=\"M214 52 C 236 78, 238 120, 214 150\" fill=\"none\" stroke=\"#e6c07a\" stroke-width=\"1.6\" stroke-dasharray=\"3 5\" stroke-linecap=\"round\" opacity=\".85\"/>\n<!-- horse stance -->\n<polygon points=\"105.1,127.8 74.6,148.4 85.4,167.6 118.9,152.2\" fill=\"#e6dccb\"/><circle cx=\"112\" cy=\"140\" r=\"14.0\" fill=\"#e6dccb\"/><circle cx=\"80\" cy=\"158\" r=\"11.0\" fill=\"#e6dccb\"/>\n<polygon points=\"69.2,156.0 66.6,188.6 81.4,191.4 90.8,160.0\" fill=\"#e6dccb\"/><circle cx=\"80\" cy=\"158\" r=\"11.0\" fill=\"#e6dccb\"/><circle cx=\"74\" cy=\"190\" r=\"7.5\" fill=\"#e6dccb\"/>\n<path d=\"M62 187 q-3 8 8 8 l18 0 q3 -2 1 -6 l-9 -4z\" fill=\"#e3bd97\"/>\n<polygon points=\"139.4,152.4 174.9,167.7 185.1,148.3 152.6,127.6\" fill=\"#e6dccb\"/><circle cx=\"146\" cy=\"140\" r=\"14.0\" fill=\"#e6dccb\"/><circle cx=\"180\" cy=\"158\" r=\"11.0\" fill=\"#e6dccb\"/>\n<polygon points=\"169.2,160.0 178.6,191.4 193.4,188.6 190.8,156.0\" fill=\"#e6dccb\"/><circle cx=\"180\" cy=\"158\" r=\"11.0\" fill=\"#e6dccb\"/><circle cx=\"186\" cy=\"190\" r=\"7.5\" fill=\"#e6dccb\"/>\n<path d=\"M180 186 q12 -2 22 4 q3 5 -4 6 l-20 0 q-4 -4 2 -10z\" fill=\"#e3bd97\"/>\n<path d=\"M100 150 q30 10 60 0 l0 8 q-30 8 -60 0z\" fill=\"#e6dccb\"/>\n<!-- staff behind hands, diagonal -->\n<path d=\"M62 176 L214 50\" stroke=\"#8a5a32\" stroke-width=\"7\" stroke-linecap=\"round\"/>\n<path d=\"M64 174 L212 52\" stroke=\"#b07a45\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n<path d=\"M70 170 l6 -5 M196 66 l6 -5\" stroke=\"#5e3b1e\" stroke-width=\"1.4\"/>\n<path d=\"M104 74 Q129.0 67.0 154 74 L148 140 Q129.0 144.0 110 140 Z\" fill=\"#f6f0e5\"/>\n<path d=\"M120 76 L131 114 L126 114\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M138 76 L128 108\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M123 74 q6 5 12 0\" fill=\"none\" stroke=\"#cfa57f\" stroke-width=\"1.4\"/>\n<!-- arms to staff -->\n<polygon points=\"96.6,79.3 84.8,108.4 99.2,115.6 115.4,88.7\" fill=\"#f1e9db\"/><circle cx=\"106\" cy=\"84\" r=\"10.5\" fill=\"#f1e9db\"/><circle cx=\"92\" cy=\"112\" r=\"8.0\" fill=\"#f1e9db\"/>\n<polygon points=\"84.6,115.2 98.0,142.6 110.0,137.4 99.4,108.8\" fill=\"#f1e9db\"/><circle cx=\"92\" cy=\"112\" r=\"8.0\" fill=\"#f1e9db\"/><circle cx=\"104\" cy=\"140\" r=\"6.5\" fill=\"#f1e9db\"/>\n<polygon points=\"143.4,90.0 159.4,108.6 172.6,99.4 160.6,78.0\" fill=\"#f1e9db\"/><circle cx=\"152\" cy=\"84\" r=\"10.5\" fill=\"#f1e9db\"/><circle cx=\"166\" cy=\"104\" r=\"8.0\" fill=\"#f1e9db\"/>\n<polygon points=\"171.7,98.3 162.6,91.4 153.4,100.6 160.3,109.7\" fill=\"#f1e9db\"/><circle cx=\"166\" cy=\"104\" r=\"8.0\" fill=\"#f1e9db\"/><circle cx=\"158\" cy=\"96\" r=\"6.5\" fill=\"#f1e9db\"/>\n<circle cx=\"103\" cy=\"142\" r=\"7\" fill=\"#e3bd97\"/>\n<circle cx=\"156\" cy=\"97\" r=\"7\" fill=\"#e3bd97\"/>\n<path d=\"M109 123 L149 123 L149 133 L109 133 Z\" fill=\"#14110d\"/><rect x=\"124.0\" y=\"123.0\" width=\"10\" height=\"10\" rx=\"2.5\" fill=\"#14110d\" stroke=\"rgba(244,239,230,.18)\" stroke-width=\".8\"/><path d=\"M112 132 Q111.0 150.0 106 168 L100 169 Q104.0 150.5 107 132 Z\" fill=\"#14110d\"/><path d=\"M117 133 Q117.5 152.5 114 172 L108 173 Q110.5 153.0 112 133 Z\" fill=\"#14110d\"/><rect x=\"140\" y=\"124.0\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/><rect x=\"140\" y=\"126.6\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/>\n<rect x=\"124\" y=\"59\" width=\"10\" height=\"12\" rx=\"3\" fill=\"#cfa57f\"/><ellipse cx=\"129\" cy=\"50\" rx=\"12.5\" ry=\"15\" fill=\"#e3bd97\" transform=\"rotate(0 129 50)\"/>\n<path d=\"M117 44 q12 -9 24 0 q-1 -10 -12 -10 q-11 0 -12 10z\" fill=\"#1a140e\"/>\n<path d=\"M116 50 q-2 8 2 12 M142 50 q2 8 -2 12\" stroke=\"#1a140e\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n", "amara": "<defs>\n<linearGradient id=\"steel\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbf7ee\"/><stop offset=\".55\" stop-color=\"#cfd5dc\"/><stop offset=\"1\" stop-color=\"#8f99a6\"/></linearGradient>\n<radialGradient id=\"rim\" cx=\"50%\" cy=\"42%\" r=\"55%\"><stop offset=\"0\" stop-color=\"#e6c07a\" stop-opacity=\".28\"/><stop offset=\".6\" stop-color=\"#e3533a\" stop-opacity=\".07\"/><stop offset=\"1\" stop-color=\"#e3533a\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"floorshadow\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#000\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0\"/></radialGradient>\n<linearGradient id=\"stagebg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1f2430\"/><stop offset=\"1\" stop-color=\"#14171e\"/></linearGradient>\n</defs><rect width=\"260\" height=\"220\" fill=\"url(#stagebg)\"/><rect width=\"260\" height=\"220\" fill=\"url(#rim)\"/><ellipse cx=\"130\" cy=\"194\" rx=\"78\" ry=\"9\" fill=\"url(#floorshadow)\"/><path d=\"M20 196 H240\" stroke=\"rgba(230,192,122,.18)\" stroke-width=\"1\"/>\n<!-- upright stacked stance -->\n<polygon points=\"109.1,140.3 107.6,166.7 124.4,169.3 130.9,143.7\" fill=\"#e6dccb\"/><circle cx=\"120\" cy=\"142\" r=\"11.0\" fill=\"#e6dccb\"/><circle cx=\"116\" cy=\"168\" r=\"8.5\" fill=\"#e6dccb\"/>\n<polygon points=\"107.5,167.2 108.0,189.5 120.0,190.5 124.5,168.8\" fill=\"#e6dccb\"/><circle cx=\"116\" cy=\"168\" r=\"8.5\" fill=\"#e6dccb\"/><circle cx=\"114\" cy=\"190\" r=\"6.0\" fill=\"#e6dccb\"/>\n<path d=\"M102 188 q-2 7 8 7 l16 0 q3 -2 1 -6 l-9 -3z\" fill=\"#e3bd97\"/>\n<polygon points=\"127.1,143.7 133.6,169.3 150.4,166.7 148.9,140.3\" fill=\"#e6dccb\"/><circle cx=\"138\" cy=\"142\" r=\"11.0\" fill=\"#e6dccb\"/><circle cx=\"142\" cy=\"168\" r=\"8.5\" fill=\"#e6dccb\"/>\n<polygon points=\"133.5,168.8 138.0,190.5 150.0,189.5 150.5,167.2\" fill=\"#e6dccb\"/><circle cx=\"142\" cy=\"168\" r=\"8.5\" fill=\"#e6dccb\"/><circle cx=\"144\" cy=\"190\" r=\"6.0\" fill=\"#e6dccb\"/>\n<path d=\"M140 187 q12 -1 20 4 q3 5 -4 6 l-16 0 q-4 -4 0 -10z\" fill=\"#e3bd97\"/>\n<!-- rear hand near floating ribs -->\n<polygon points=\"102.0,78.0 91.7,102.9 104.3,109.1 118.0,86.0\" fill=\"#f1e9db\"/><circle cx=\"110\" cy=\"82\" r=\"9.0\" fill=\"#f1e9db\"/><circle cx=\"98\" cy=\"106\" r=\"7.0\" fill=\"#f1e9db\"/>\n<polygon points=\"93.9,111.7 108.8,120.5 115.2,111.5 102.1,100.3\" fill=\"#f1e9db\"/><circle cx=\"98\" cy=\"106\" r=\"7.0\" fill=\"#f1e9db\"/><circle cx=\"112\" cy=\"116\" r=\"5.5\" fill=\"#f1e9db\"/>\n<circle cx=\"114\" cy=\"116\" r=\"6\" fill=\"#e3bd97\"/>\n<path d=\"M108 72 Q128.0 65.0 148 72 L144 142 Q129.0 146.0 114 142 Z\" fill=\"#f6f0e5\"/>\n<path d=\"M119 74 L130 114 L125 114\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M137 74 L127 108\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M122 72 q6 5 12 0\" fill=\"none\" stroke=\"#cfa57f\" stroke-width=\"1.4\"/>\n<!-- lead arm extended, open palm / two-finger press -->\n<polygon points=\"143.2,89.6 166.2,101.9 173.8,90.1 152.8,74.4\" fill=\"#f1e9db\"/><circle cx=\"148\" cy=\"82\" r=\"9.0\" fill=\"#f1e9db\"/><circle cx=\"170\" cy=\"96\" r=\"7.0\" fill=\"#f1e9db\"/>\n<polygon points=\"171.1,102.9 196.8,96.9 195.2,87.1 168.9,89.1\" fill=\"#f1e9db\"/><circle cx=\"170\" cy=\"96\" r=\"7.0\" fill=\"#f1e9db\"/><circle cx=\"196\" cy=\"92\" r=\"5.0\" fill=\"#f1e9db\"/>\n<path d=\"M194 86 q10 -2 16 2 q-2 4 -8 4 l4 1 q2 3 -3 4 l-9 1 q-5 -2 -4 -8z\" fill=\"#e3bd97\"/>\n<path d=\"M206 88 l14 -2 M206 93 l13 0\" stroke=\"#e3bd97\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<!-- meridian nodes -->\n<g fill=\"#e6c07a\">\n  <circle cx=\"200\" cy=\"92\" r=\"3\"/>\n  <circle cx=\"171\" cy=\"96\" r=\"3\"/>\n  <circle cx=\"148\" cy=\"82\" r=\"3\"/>\n  <circle cx=\"138\" cy=\"76\" r=\"2.6\"/>\n</g>\n<g fill=\"none\" stroke=\"#e6c07a\" stroke-width=\"1\" opacity=\".8\">\n  <circle cx=\"200\" cy=\"92\" r=\"6\"/>\n  <circle cx=\"171\" cy=\"96\" r=\"6\"/>\n  <circle cx=\"148\" cy=\"82\" r=\"6\"/>\n</g>\n<path d=\"M200 92 L171 96 L148 82 L138 76\" fill=\"none\" stroke=\"#e6c07a\" stroke-width=\"1\" stroke-dasharray=\"2 3\" opacity=\".85\"/>\n<path d=\"M113 125 L145 125 L145 135 L113 135 Z\" fill=\"#14110d\"/><rect x=\"124.0\" y=\"125.0\" width=\"10\" height=\"10\" rx=\"2.5\" fill=\"#14110d\" stroke=\"rgba(244,239,230,.18)\" stroke-width=\".8\"/><path d=\"M116 134 Q116.0 151.0 112 168 L106 169 Q109.0 151.5 111 134 Z\" fill=\"#14110d\"/><path d=\"M121 135 Q122.0 153.5 119 172 L113 173 Q115.0 154.0 116 135 Z\" fill=\"#14110d\"/><rect x=\"136\" y=\"126.0\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/><rect x=\"136\" y=\"128.6\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/>\n<rect x=\"123\" y=\"57\" width=\"10\" height=\"12\" rx=\"3\" fill=\"#cfa57f\"/><ellipse cx=\"128\" cy=\"48\" rx=\"12.5\" ry=\"15\" fill=\"#e3bd97\" transform=\"rotate(0 128 48)\"/>\n<path d=\"M114 46 q2 -16 14 -16 q14 0 16 16 q-4 -8 -16 -8 q-10 0 -14 8z\" fill=\"#1a140e\"/>\n<path d=\"M113 46 q-3 14 2 22 q3 -10 2 -20z M143 46 q3 14 -2 22 q-3 -10 -2 -20z\" fill=\"#1a140e\"/>\n", "leo": "<defs>\n<linearGradient id=\"steel\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbf7ee\"/><stop offset=\".55\" stop-color=\"#cfd5dc\"/><stop offset=\"1\" stop-color=\"#8f99a6\"/></linearGradient>\n<radialGradient id=\"rim\" cx=\"50%\" cy=\"42%\" r=\"55%\"><stop offset=\"0\" stop-color=\"#e6c07a\" stop-opacity=\".28\"/><stop offset=\".6\" stop-color=\"#e3533a\" stop-opacity=\".07\"/><stop offset=\"1\" stop-color=\"#e3533a\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"floorshadow\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#000\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0\"/></radialGradient>\n<linearGradient id=\"stagebg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1f2430\"/><stop offset=\"1\" stop-color=\"#14171e\"/></linearGradient>\n</defs><rect width=\"260\" height=\"220\" fill=\"url(#stagebg)\"/><rect width=\"260\" height=\"220\" fill=\"url(#rim)\"/><ellipse cx=\"130\" cy=\"198\" rx=\"60\" ry=\"6\" fill=\"url(#floorshadow)\" opacity=\".7\"/><path d=\"M20 196 H240\" stroke=\"rgba(230,192,122,.18)\" stroke-width=\"1\"/>\n<g stroke=\"#e3533a\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\".8\">\n  <path d=\"M36 118 h34\"/>\n  <path d=\"M28 134 h44\"/>\n  <path d=\"M44 150 h30\"/>\n</g>\n<g stroke=\"#e6c07a\" stroke-width=\"1.4\" stroke-linecap=\"round\" opacity=\".6\">\n  <path d=\"M40 104 h22\"/>\n  <path d=\"M34 164 h26\"/>\n</g>\n<!-- trailing knee tucked -->\n<polygon points=\"112.1,122.7 91.4,138.8 100.6,153.2 123.9,141.3\" fill=\"#e6dccb\"/><circle cx=\"118\" cy=\"132\" r=\"11.0\" fill=\"#e6dccb\"/><circle cx=\"96\" cy=\"146\" r=\"8.5\" fill=\"#e6dccb\"/>\n<polygon points=\"88.1,149.2 98.4,168.2 109.6,163.8 103.9,142.8\" fill=\"#e6dccb\"/><circle cx=\"96\" cy=\"146\" r=\"8.5\" fill=\"#e6dccb\"/><circle cx=\"104\" cy=\"166\" r=\"6.0\" fill=\"#e6dccb\"/>\n<path d=\"M98 164 q-6 8 2 12 q8 -2 8 -10z\" fill=\"#e3bd97\"/>\n<!-- lead leg rocketing diagonally upward -->\n<polygon points=\"137.5,138.7 165.6,110.4 154.4,97.6 122.5,121.3\" fill=\"#e6dccb\"/><circle cx=\"130\" cy=\"130\" r=\"11.5\" fill=\"#e6dccb\"/><circle cx=\"160\" cy=\"104\" r=\"8.5\" fill=\"#e6dccb\"/>\n<polygon points=\"166.4,109.6 194.1,73.6 185.9,66.4 153.6,98.4\" fill=\"#e6dccb\"/><circle cx=\"160\" cy=\"104\" r=\"8.5\" fill=\"#e6dccb\"/><circle cx=\"190\" cy=\"70\" r=\"5.5\" fill=\"#e6dccb\"/>\n<path d=\"M186 66 q6 -12 14 -14 q4 4 -2 10 l-8 10 q-5 1 -4 -6z\" fill=\"#e3bd97\"/>\n<!-- arms wrapped inward -->\n<polygon points=\"96.3,79.4 86.0,100.4 98.0,107.6 111.7,88.6\" fill=\"#f1e9db\"/><circle cx=\"104\" cy=\"84\" r=\"9.0\" fill=\"#f1e9db\"/><circle cx=\"92\" cy=\"104\" r=\"7.0\" fill=\"#f1e9db\"/>\n<polygon points=\"90.3,110.8 106.7,113.3 109.3,102.7 93.7,97.2\" fill=\"#f1e9db\"/><circle cx=\"92\" cy=\"104\" r=\"7.0\" fill=\"#f1e9db\"/><circle cx=\"108\" cy=\"108\" r=\"5.5\" fill=\"#f1e9db\"/>\n<circle cx=\"110\" cy=\"108\" r=\"6\" fill=\"#e3bd97\"/>\n<path d=\"M100 76 Q119.0 63.0 138 70 L136 132 Q123.0 138.0 110 134 Z\" fill=\"#f6f0e5\"/>\n<path d=\"M110 74 L124 110 L119 110\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M128 74 L121 104\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M113 72 q6 5 12 0\" fill=\"none\" stroke=\"#cfa57f\" stroke-width=\"1.4\"/>\n<polygon points=\"128.9,83.5 144.5,100.3 155.5,91.7 143.1,72.5\" fill=\"#f1e9db\"/><circle cx=\"136\" cy=\"78\" r=\"9.0\" fill=\"#f1e9db\"/><circle cx=\"150\" cy=\"96\" r=\"7.0\" fill=\"#f1e9db\"/>\n<polygon points=\"148.3,89.2 132.7,94.7 135.3,105.3 151.7,102.8\" fill=\"#f1e9db\"/><circle cx=\"150\" cy=\"96\" r=\"7.0\" fill=\"#f1e9db\"/><circle cx=\"134\" cy=\"100\" r=\"5.5\" fill=\"#f1e9db\"/>\n<circle cx=\"132\" cy=\"100\" r=\"6\" fill=\"#e3bd97\"/>\n<!-- red belt streaming back -->\n<path d=\"M108 120 L137 116 L138 126 L109 130 Z\" fill=\"#b8322a\"/>\n<rect x=\"118\" y=\"116\" width=\"10\" height=\"11\" rx=\"2.5\" fill=\"#b8322a\" stroke=\"rgba(244,239,230,.25)\" stroke-width=\".8\"/>\n<path d=\"M112 128 Q92 136 70 134 L70 140 Q92 142 114 134 Z\" fill=\"#b8322a\"/>\n<path d=\"M116 130 Q96 146 74 150 L76 156 Q98 150 120 135 Z\" fill=\"#a52c25\"/>\n<rect x=\"107\" y=\"58.5\" width=\"10\" height=\"12\" rx=\"3\" fill=\"#cfa57f\"/><ellipse cx=\"112\" cy=\"50\" rx=\"12\" ry=\"14.5\" fill=\"#e3bd97\" transform=\"rotate(-10 112 50)\"/>\n<path d=\"M100 46 q10 -12 24 -4 q2 -6 -8 -10 q-12 -2 -16 14z\" fill=\"#2a1c12\"/>\n<path d=\"M100 44 q-6 2 -8 8 q6 -2 10 -4z\" fill=\"#2a1c12\"/>\n", "darius": "<defs>\n<linearGradient id=\"steel\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbf7ee\"/><stop offset=\".55\" stop-color=\"#cfd5dc\"/><stop offset=\"1\" stop-color=\"#8f99a6\"/></linearGradient>\n<radialGradient id=\"rim\" cx=\"50%\" cy=\"42%\" r=\"55%\"><stop offset=\"0\" stop-color=\"#e6c07a\" stop-opacity=\".28\"/><stop offset=\".6\" stop-color=\"#e3533a\" stop-opacity=\".07\"/><stop offset=\"1\" stop-color=\"#e3533a\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"floorshadow\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#000\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0\"/></radialGradient>\n<linearGradient id=\"stagebg\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1f2430\"/><stop offset=\"1\" stop-color=\"#14171e\"/></linearGradient>\n</defs><rect width=\"260\" height=\"220\" fill=\"url(#stagebg)\"/><rect width=\"260\" height=\"220\" fill=\"url(#rim)\"/><ellipse cx=\"130\" cy=\"194\" rx=\"78\" ry=\"9\" fill=\"url(#floorshadow)\"/><path d=\"M20 196 H240\" stroke=\"rgba(230,192,122,.18)\" stroke-width=\"1\"/>\n<g fill=\"none\" stroke=\"#e6c07a\" stroke-width=\"1.6\" stroke-linecap=\"round\" opacity=\".85\">\n  <path d=\"M176 62 C 196 74, 200 104, 184 124\"/>\n  <path d=\"M186 56 C 210 72, 214 110, 194 132\" opacity=\".5\"/>\n  <path d=\"M180 118 l6 8 l-9 0\" />\n</g>\n<!-- back stance: rear leg bent and loaded (left), front leg lighter (right) -->\n<polygon points=\"109.7,127.5 79.1,146.2 88.9,165.8 122.3,152.5\" fill=\"#e6dccb\"/><circle cx=\"116\" cy=\"140\" r=\"14.0\" fill=\"#e6dccb\"/><circle cx=\"84\" cy=\"156\" r=\"11.0\" fill=\"#e6dccb\"/>\n<polygon points=\"73.8,151.8 63.1,187.1 76.9,192.9 94.2,160.2\" fill=\"#e6dccb\"/><circle cx=\"84\" cy=\"156\" r=\"11.0\" fill=\"#e6dccb\"/><circle cx=\"70\" cy=\"190\" r=\"7.5\" fill=\"#e6dccb\"/>\n<path d=\"M58 187 q-3 8 8 8 l18 0 q3 -2 1 -6 l-9 -4z\" fill=\"#e3bd97\"/>\n<polygon points=\"129.9,148.8 157.9,170.6 170.1,157.4 146.1,131.2\" fill=\"#e6dccb\"/><circle cx=\"138\" cy=\"140\" r=\"12.0\" fill=\"#e6dccb\"/><circle cx=\"164\" cy=\"164\" r=\"9.0\" fill=\"#e6dccb\"/>\n<polygon points=\"157.4,170.1 183.6,194.1 192.4,185.9 170.6,157.9\" fill=\"#e6dccb\"/><circle cx=\"164\" cy=\"164\" r=\"9.0\" fill=\"#e6dccb\"/><circle cx=\"188\" cy=\"190\" r=\"6.0\" fill=\"#e6dccb\"/>\n<path d=\"M184 186 q12 -2 20 4 q3 5 -4 6 l-18 0 q-4 -4 2 -10z\" fill=\"#e3bd97\"/>\n<path d=\"M104 74 Q125.0 67.0 146 74 L142 140 Q126.0 144.0 110 140 Z\" fill=\"#f6f0e5\"/>\n<path d=\"M116 76 L127 114 L122 114\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M134 76 L124 108\" fill=\"none\" stroke=\"#cdbfa9\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M119 74 q6 5 12 0\" fill=\"none\" stroke=\"#cfa57f\" stroke-width=\"1.4\"/>\n<!-- double forearm guard, angled, chin shielded -->\n<polygon points=\"95.7,81.8 92.2,110.3 107.8,113.7 116.3,86.2\" fill=\"#f1e9db\"/><circle cx=\"106\" cy=\"84\" r=\"10.5\" fill=\"#f1e9db\"/><circle cx=\"100\" cy=\"112\" r=\"8.0\" fill=\"#f1e9db\"/>\n<polygon points=\"106.3,116.9 127.1,88.0 116.9,80.0 93.7,107.1\" fill=\"#f1e9db\"/><circle cx=\"100\" cy=\"112\" r=\"8.0\" fill=\"#f1e9db\"/><circle cx=\"122\" cy=\"84\" r=\"6.5\" fill=\"#f1e9db\"/>\n<circle cx=\"124\" cy=\"82\" r=\"6.5\" fill=\"#e3bd97\"/>\n<polygon points=\"136.5,88.4 150.7,113.4 165.3,106.6 155.5,79.6\" fill=\"#f1e9db\"/><circle cx=\"146\" cy=\"84\" r=\"10.5\" fill=\"#f1e9db\"/><circle cx=\"158\" cy=\"110\" r=\"8.0\" fill=\"#f1e9db\"/>\n<polygon points=\"164.9,105.9 145.6,76.7 134.4,83.3 151.1,114.1\" fill=\"#f1e9db\"/><circle cx=\"158\" cy=\"110\" r=\"8.0\" fill=\"#f1e9db\"/><circle cx=\"140\" cy=\"80\" r=\"6.5\" fill=\"#f1e9db\"/>\n<circle cx=\"138\" cy=\"78\" r=\"6.5\" fill=\"#e3bd97\"/>\n<path d=\"M109 123 L143 123 L143 133 L109 133 Z\" fill=\"#14110d\"/><rect x=\"121.0\" y=\"123.0\" width=\"10\" height=\"10\" rx=\"2.5\" fill=\"#14110d\" stroke=\"rgba(244,239,230,.18)\" stroke-width=\".8\"/><path d=\"M112 132 Q110.0 149.0 104 166 L98 167 Q103.0 149.5 107 132 Z\" fill=\"#14110d\"/><path d=\"M117 133 Q116.5 151.5 112 170 L106 171 Q109.5 152.0 112 133 Z\" fill=\"#14110d\"/><rect x=\"134\" y=\"127.2\" width=\"6\" height=\"1.5\" rx=\".6\" fill=\"#e6c07a\"/>\n<rect x=\"121\" y=\"61\" width=\"10\" height=\"12\" rx=\"3\" fill=\"#cfa57f\"/><ellipse cx=\"126\" cy=\"52\" rx=\"12.5\" ry=\"15\" fill=\"#e3bd97\" transform=\"rotate(0 126 52)\"/>\n<path d=\"M114 46 q12 -10 24 0 q0 -10 -12 -11 q-12 1 -12 11z\" fill=\"#1c140e\"/>\n<path d=\"M118 62 q8 6 16 0 q-2 8 -8 8 q-6 0 -8 -8z\" fill=\"#2a1e14\" opacity=\".85\"/>\n"};
+</script>
+  <script>
+(function(){
+  "use strict";
+  var CHARS = window.__SENSAI_CHARS__ || [];
+  var POSES = window.__SENSAI_POSES__ || {};
+  var CATS = ["All", "Forms & Mastery", "Weapons", "Strikes & Grappling", "Energy & Support", "Rising"];
+
+  /* ---------- header / mobile menu ---------- */
+  var toggle = document.querySelector(".menu-toggle");
+  var nav = document.getElementById("site-nav");
+  function setMenu(open){
+    nav.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
+  toggle.addEventListener("click", function(){ setMenu(!nav.classList.contains("open")); });
+  nav.addEventListener("click", function(e){ if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); toggle.focus(); } });
+
+  /* active nav link */
+  var navLinks = Array.prototype.slice.call(nav.querySelectorAll("a[href^='#']:not(.btn)"));
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) {
+          navLinks.forEach(function(a){ a.setAttribute("aria-current", a.getAttribute("href") === "#" + en.target.id ? "true" : "false"); });
+        }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    ["overview", "features", "dojo", "roster"].forEach(function(id){ var s = document.getElementById(id); if (s) spy.observe(s); });
+  }
+
+  /* ---------- inside the dojo preview ---------- */
+  var state = { count: true, ghost: true, note: true };
+  var captions = {
+    all: "Slow the count. Let the ghost settle over your chamber, then read the note before you move.",
+    count: "Hana — the step lands. Dul — the hip begins to turn. Set — the block finishes on the count, not before it.",
+    ghost: "The ghost shows the reference line. Notice where your chamber sits a little higher than the master’s.",
+    note: "Teacher note: let the chamber finish before the turn. Quiet corrections, one at a time.",
+    none: "Just the form. Turn a layer back on to see counts, the ghost overlay, or the teacher’s note."
+  };
+  function applyDojo(){
+    var map = { count: "layerCount", ghost: "layerGhost", note: "layerNote" };
+    Object.keys(map).forEach(function(k){
+      var el = document.getElementById(map[k]);
+      if (el) el.classList.toggle("off", !state[k]);
+    });
+    var arcs = document.getElementById("layerArcs");
+    if (arcs) arcs.classList.toggle("off", !(state.ghost || state.note));
+    document.querySelectorAll(".toggle[data-layer]").forEach(function(b){
+      b.setAttribute("aria-pressed", String(state[b.dataset.layer]));
+    });
+    var on = Object.keys(state).filter(function(k){ return state[k]; });
+    var key = on.length === 3 ? "all" : on.length === 0 ? "none" : on.length === 1 ? on[0] : "all";
+    var cap = document.getElementById("dojo-caption");
+    if (on.length === 2) {
+      cap.textContent = on.indexOf("note") > -1 ? captions.note : captions.ghost;
+      if (on.indexOf("count") > -1 && on.indexOf("ghost") > -1) cap.textContent = captions.ghost;
+    } else {
+      cap.textContent = captions[key];
+    }
+  }
+  document.querySelectorAll(".toggle[data-layer]").forEach(function(b){
+    b.addEventListener("click", function(){ state[b.dataset.layer] = !state[b.dataset.layer]; applyDojo(); });
+  });
+  applyDojo();
+
+  /* slow count cycling */
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".count-step"));
+  var cue = document.getElementById("count-cue");
+  var names = ["Hana", "Dul", "Set"];
+  var current = 0;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function paintStep(){
+    steps.forEach(function(g, i){
+      var c = g.querySelector("circle");
+      var t = g.querySelector("text");
+      var active = i === current;
+      c.setAttribute("fill", active ? "rgba(227,83,58,.16)" : "rgba(230,192,122,.08)");
+      c.setAttribute("stroke", active ? "#e3533a" : "rgba(230,192,122,.5)");
+      t.setAttribute("fill", active ? "#f4efe6" : "#d2c6b4");
+    });
+    if (cue) cue.textContent = state.count ? "Count cue: Hana · Dul · Set — now on " + names[current] : "Count cue paused";
+  }
+  paintStep();
+  if (!reduce) {
+    setInterval(function(){
+      if (!state.count || document.hidden) return;
+      current = (current + 1) % 3;
+      paintStep();
+    }, 1800);
+  }
+
+  /* ---------- roster ---------- */
+  var grid = document.getElementById("roster-grid");
+  var countEl = document.getElementById("roster-count");
+  var search = document.getElementById("roster-search");
+  var beltSel = document.getElementById("belt-filter");
+  var resetBtn = document.getElementById("reset-filters");
+  var filters = { cat: "All", belt: "All", q: "" };
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(ch){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
+  function swatchClass(c){
+    if (/^Red/.test(c.belt)) return "red";
+    if (/Senior/.test(c.belt)) return "senior";
+    return "black";
+  }
+  function poseSvg(c, label){
+    return '<svg viewBox="0 0 260 220" role="img" aria-label="' + esc(label) + '" focusable="false">' + POSES[c.id] + '</svg>';
+  }
+  function ratingsHtml(c){
+    return ["Form", "Speed", "Control", "Flow"].map(function(k){
+      var v = c.ratings[k];
+      return '<div class="rating"><span>' + k + '</span><span class="bar" aria-hidden="true"><i style="width:' + v + '%"></i></span><b>' + v + '</b></div>';
+    }).join("");
+  }
+  function beltHtml(c){
+    return '<span class="belt-line"><span class="swatch ' + swatchClass(c) + '" aria-hidden="true"></span><span>' + esc(c.belt) + '</span></span>';
+  }
+
+  /* category pills */
+  var pillWrap = document.getElementById("cat-pills");
+  CATS.forEach(function(cat){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill";
+    b.textContent = cat;
+    b.dataset.cat = cat;
+    b.setAttribute("aria-pressed", cat === "All" ? "true" : "false");
+    b.addEventListener("click", function(){ filters.cat = cat; render(); });
+    pillWrap.appendChild(b);
+  });
+
+  /* belt options */
+  var belts = [];
+  CHARS.forEach(function(c){ if (belts.indexOf(c.belt) === -1) belts.push(c.belt); });
+  belts.forEach(function(b){
+    var o = document.createElement("option");
+    o.value = b; o.textContent = b;
+    beltSel.appendChild(o);
+  });
+  beltSel.addEventListener("change", function(){ filters.belt = beltSel.value; render(); });
+  search.addEventListener("input", function(){ filters.q = search.value.trim().toLowerCase(); render(); });
+  resetBtn.addEventListener("click", function(){
+    filters = { cat: "All", belt: "All", q: "" };
+    search.value = ""; beltSel.value = "All";
+    render();
+  });
+
+  var visible = CHARS.slice();
+  function matches(c){
+    if (filters.cat !== "All" && c.category !== filters.cat) return false;
+    if (filters.belt !== "All" && c.belt !== filters.belt) return false;
+    if (filters.q) {
+      var hay = [c.name, c.title, c.role, c.style, c.belt, c.category, c.poseTitle, c.backstory, c.focus].join(" ").toLowerCase();
+      if (hay.indexOf(filters.q) === -1) return false;
+    }
+    return true;
+  }
+
+  function cardHtml(c){
+    return '<article class="card" data-id="' + c.id + '">' +
+      '<button class="card-open" type="button" data-open="' + c.id + '" aria-haspopup="dialog" aria-label="View details for ' + esc(c.name) + ', ' + esc(c.title) + '"></button>' +
+      '<div class="pose-stage"><span class="idx">0' + c.num + '</span><span class="cat">' + esc(c.category) + '</span>' +
+        poseSvg(c, c.name + " in the signature pose: " + c.poseTitle) + '</div>' +
+      '<div class="card-body">' +
+        beltHtml(c) +
+        '<h3>' + esc(c.name) + '</h3>' +
+        '<p class="title">' + esc(c.title) + '</p>' +
+        '<span class="style-tag">' + esc(c.style) + '</span>' +
+        '<p class="pose-title"><span>Signature pose · </span><strong>' + esc(c.poseTitle) + '</strong></p>' +
+        '<p class="story">' + esc(c.backstory) + '</p>' +
+        '<div class="ratings" aria-label="Style profile ratings out of 100">' + ratingsHtml(c) + '</div>' +
+        '<span class="card-more" aria-hidden="true">View full profile <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function render(){
+    visible = CHARS.filter(matches);
+    pillWrap.querySelectorAll(".pill").forEach(function(p){ p.setAttribute("aria-pressed", String(p.dataset.cat === filters.cat)); });
+    if (visible.length) {
+      grid.innerHTML = visible.map(cardHtml).join("");
+    } else {
+      grid.innerHTML = '<div class="empty"><p>No characters match these filters.</p><p>Try another category, belt, or search term.</p></div>';
+    }
+    countEl.textContent = "Showing " + visible.length + " of " + CHARS.length + " characters";
+    var active = filters.cat !== "All" || filters.belt !== "All" || filters.q;
+    resetBtn.hidden = !active;
+  }
+  render();
+
+  /* ---------- modal ---------- */
+  var modal = document.getElementById("char-modal");
+  var dialog = modal.querySelector(".dialog");
+  var lastFocus = null;
+  var modalIndex = 0;
+  var modalList = CHARS;
+
+  function fillModal(c){
+    document.getElementById("m-art").innerHTML = '<div class="pose-stage">' + poseSvg(c, c.name + " in the signature pose: " + c.poseTitle) + '</div><div class="ratings" aria-label="Style profile ratings out of 100">' + ratingsHtml(c) + '</div>';
+    document.getElementById("m-cat").textContent = "0" + c.num + " · " + c.category;
+    document.getElementById("m-name").textContent = c.name;
+    document.getElementById("m-title").textContent = c.title;
+    document.getElementById("m-chips").innerHTML = beltHtml(c) + '<span class="style-tag">' + esc(c.style) + '</span>';
+    document.getElementById("m-beltnote").textContent = c.beltNote;
+    document.getElementById("m-posename").textContent = c.poseTitle;
+    document.getElementById("m-posedesc").textContent = c.poseDesc;
+    document.getElementById("m-story").textContent = c.backstory;
+    document.getElementById("m-role").textContent = c.role;
+    document.getElementById("m-focus").textContent = c.focus;
+    document.getElementById("m-pos").textContent = (modalIndex + 1) + " of " + modalList.length;
+  }
+  function openModal(id, trigger){
+    modalList = visible.some(function(c){ return c.id === id; }) ? visible : CHARS;
+    modalIndex = Math.max(0, modalList.findIndex(function(c){ return c.id === id; }));
+    lastFocus = trigger || document.activeElement;
+    fillModal(modalList[modalIndex]);
+    modal.hidden = false;
+    document.body.classList.add("locked");
+    modal.querySelector(".dialog-close").focus();
+  }
+  function closeModal(){
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove("locked");
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+    else {
+      var c = modalList[modalIndex];
+      var btn = c && grid.querySelector('[data-open="' + c.id + '"]');
+      if (btn) btn.focus();
+    }
+  }
+  function step(dir){
+    modalIndex = (modalIndex + dir + modalList.length) % modalList.length;
+    fillModal(modalList[modalIndex]);
+    dialog.scrollTop = 0;
+  }
+  grid.addEventListener("click", function(e){
+    var b = e.target.closest("[data-open]");
+    if (b) openModal(b.dataset.open, b);
+  });
+  modal.addEventListener("click", function(e){
+    if (e.target.closest("[data-close]")) closeModal();
+    else if (e.target.closest("[data-prev]")) step(-1);
+    else if (e.target.closest("[data-next]")) step(1);
+  });
+  document.addEventListener("keydown", function(e){
+    if (modal.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); closeModal(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    else if (e.key === "Tab") {
+      var f = Array.prototype.slice.call(dialog.querySelectorAll("button, [href], input, select, [tabindex]:not([tabindex='-1'])")).filter(function(el){ return !el.disabled && el.offsetParent !== null; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+})();
+</script>
+</body>
+</html>
