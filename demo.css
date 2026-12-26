@@ -546,6 +546,15 @@ body.modal-open {
 }
 
 @media (min-width: 960px) {
+  .figure-picks {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .figure-pick {
+    flex: 1 1 6.2rem;
+  }
+
   .figure-board {
     grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.08fr);
     align-items: start;

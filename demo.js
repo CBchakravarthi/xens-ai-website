@@ -66,20 +66,23 @@
     });
   }
 
-  var sectionIds = ["hall", "figures", "roster"];
+  var sectionIds = ["overview", "hall", "figures", "roster"];
   var navLinks = Array.prototype.slice.call(nav.querySelectorAll("a[href^='#']"));
+  function setCurrentNav(id) {
+    navLinks.forEach(function (link) {
+      if (id && link.getAttribute("href") === "#" + id) {
+        link.setAttribute("aria-current", "true");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
   if ("IntersectionObserver" in window) {
     var spy = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
-          navLinks.forEach(function (link) {
-            if (link.getAttribute("href") === "#" + entry.target.id) {
-              link.setAttribute("aria-current", "true");
-            } else {
-              link.removeAttribute("aria-current");
-            }
-          });
+          setCurrentNav(entry.target.id === "overview" ? "" : entry.target.id);
         });
       },
       { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
@@ -106,7 +109,17 @@
     });
   }
 
-  function setStage(id, focusPick) {
+  function scrollPickInRow(pick) {
+    var row = pick.parentElement;
+    if (!row) return;
+    var left = pick.offsetLeft - (row.clientWidth - pick.clientWidth) / 2;
+    row.scrollTo({
+      left: Math.max(0, left),
+      behavior: reduceMotion ? "auto" : "smooth"
+    });
+  }
+
+  function setStage(id, focusPick, scrollPick) {
     var card = cardById(id);
     if (!card) return;
     currentId = id;
@@ -134,7 +147,7 @@
       var on = pick.getAttribute("data-figure") === id;
       pick.setAttribute("aria-pressed", on ? "true" : "false");
       if (on) {
-        pick.scrollIntoView({ inline: "nearest", block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+        if (scrollPick) scrollPickInRow(pick);
         if (focusPick) pick.focus();
       }
     });
@@ -157,14 +170,14 @@
     document.getElementById("stage-photo-caption").textContent = card.getAttribute("data-photo-caption");
   }
 
-  function selectFigure(id, focusPick) {
-    setStage(id, focusPick);
+  function selectFigure(id, focusPick, scrollPick) {
+    setStage(id, focusPick, scrollPick);
     applyStageDetails(id);
   }
 
   picks.forEach(function (pick) {
     pick.addEventListener("click", function () {
-      selectFigure(pick.getAttribute("data-figure"), false);
+      selectFigure(pick.getAttribute("data-figure"), false, true);
     });
   });
 
@@ -174,7 +187,7 @@
     });
     var index = ids.indexOf(currentId);
     var next = ids[(index + dir + ids.length) % ids.length];
-    selectFigure(next, true);
+    selectFigure(next, true, true);
   }
 
   document.getElementById("stage-prev").addEventListener("click", function () {
@@ -387,6 +400,6 @@
     }
   });
 
-  selectFigure(currentId, false);
+  selectFigure(currentId, false, false);
   renderRoster();
 })();
