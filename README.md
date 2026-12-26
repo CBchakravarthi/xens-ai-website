@@ -6,11 +6,13 @@ This repository is a static preview meant to be hosted from the repository root.
 
 The full brand write-up lives in [`docs/sensei-manifesto.md`](docs/sensei-manifesto.md). The About section on the site follows that tone; the file itself is the longer source Cibi can edit.
 
+The Sensai concept demo is [`demo.html`](demo.html). It uses the fictional roster in [`characters.md`](characters.md), the photographs in `assets/images/`, and `assets/dojo-motif.svg`. Characters and poses are fictional concept material, not likenesses of the people in the photographs.
+
 ## Tech stack
 
-- Semantic HTML5 (`index.html`)
-- Modern CSS (`styles.css`) — no framework, no build step
-- A small vanilla script (`script.js`) for the mobile menu, scroll reveals, the current section, and the contact form
+- Semantic HTML5 (`index.html`, `demo.html`)
+- Modern CSS (`styles.css`, plus `demo.css` for the roster demo) — no framework, no build step
+- Small vanilla scripts (`script.js` for the landing page; `demo.js` for the interactive figure stage, roster filters, and profile dialog)
 - Self-hosted fonts (Fraunces, Outfit, and a two-glyph Noto Serif JP subset), SIL Open Font License 1.1
 - SVG logo, favicon, and dojo motif in `assets/`
 - Local photographs in `assets/images/`
@@ -27,7 +29,7 @@ From the repository root:
 python3 -m http.server 8080
 ```
 
-Open `http://127.0.0.1:8080/`.
+Open `http://127.0.0.1:8080/` for the landing page, or `http://127.0.0.1:8080/demo.html` for the Sensai character demo.
 
 Any static file server works. Opening `index.html` directly in the browser also works because nothing depends on a build or a server route.
 
