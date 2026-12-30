@@ -47,7 +47,7 @@
 }
 
 .hall-shot:nth-child(3) .frame img {
-  object-position: 36% 18%;
+  object-position: 42% 42%;
 }
 
 .hall-label {
@@ -327,6 +327,10 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: center 28%;
+}
+
+.stage-photo .frame img[src*="partner-training"] {
+  object-position: center 60%;
 }
 
 .roster-filters {
