@@ -13,7 +13,7 @@ The Sensai concept demo is [`demo.html`](demo.html). It uses the fictional roste
 - Semantic HTML5 (`index.html`, `demo.html`)
 - Modern CSS (`styles.css`, plus `demo.css` for the roster demo) — no framework, no build step
 - Small vanilla scripts (`script.js` for the landing page; `demo.js` for the interactive figure stage, roster filters, and profile dialog)
-- Self-hosted fonts (Fraunces, Outfit, and a two-glyph Noto Serif JP subset), SIL Open Font License 1.1
+- Self-hosted fonts (Orbitron, Exo 2, and a two-glyph Noto Serif JP subset), SIL Open Font License 1.1
 - SVG logo, favicon, and dojo motif in `assets/`
 - Local photographs in `assets/images/`
 
@@ -56,6 +56,6 @@ All five images were downloaded from Wikimedia Commons, then resized and recompr
 
 ## Fonts
 
-- Fraunces — [The Fraunces Project Authors](https://github.com/undercasetype/Fraunces), SIL OFL 1.1 (`assets/fonts/OFL-fraunces.txt`)
-- Outfit — [The Outfit Project Authors](https://github.com/Outfitio/Outfit-Fonts), SIL OFL 1.1 (`assets/fonts/OFL-outfit.txt`)
+- Orbitron — [The Orbitron Project Authors](https://github.com/theleagueof/orbitron), SIL OFL 1.1 (`assets/fonts/OFL-orbitron.txt`)
+- Exo 2 — [The Exo 2 Project Authors](https://github.com/googlefonts/Exo-2.0), SIL OFL 1.1 (`assets/fonts/OFL-exo2.txt`)
 - Noto Serif JP — Google, SIL OFL 1.1, subset to the characters 先生
