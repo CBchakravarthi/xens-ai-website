@@ -1,6 +1,10 @@
 (function () {
   "use strict";
 
+  document.querySelectorAll(".js-year").forEach(function (el) {
+    el.textContent = String(new Date().getFullYear());
+  });
+
   var toggle = document.querySelector(".menu-toggle");
   var nav = document.getElementById("site-nav");
   var label = toggle.querySelector(".menu-label");

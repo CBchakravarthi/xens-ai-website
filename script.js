@@ -1,6 +1,12 @@
 (function () {
   "use strict";
 
+  var CONTACT_EMAIL = "hello@xens.ai";
+
+  document.querySelectorAll(".js-year").forEach(function (el) {
+    el.textContent = String(new Date().getFullYear());
+  });
+
   var toggle = document.querySelector(".menu-toggle");
   var nav = document.getElementById("site-nav");
   var label = toggle.querySelector(".menu-label");
@@ -101,6 +107,11 @@
   var form = document.getElementById("contact-form");
   var status = document.getElementById("form-status");
   var emailLink = document.getElementById("contact-email");
+  if (emailLink) {
+    emailLink.setAttribute("href", "mailto:" + CONTACT_EMAIL);
+    emailLink.textContent = CONTACT_EMAIL;
+  }
+  if (form) form.setAttribute("action", "mailto:" + CONTACT_EMAIL);
 
   function fieldInvalid(name, invalid) {
     var field = form.elements[name];
@@ -131,11 +142,11 @@
       return;
     }
 
-    var address = (emailLink.getAttribute("href") || "mailto:hello@xens.ai").replace(/^mailto:/i, "").split("?")[0];
+    var address = CONTACT_EMAIL;
     var subject = "Hello from the Xens.ai website";
     var body = ["Name: " + name, "Email: " + email, "Interest: " + interest, "", message].join("\n");
     status.classList.remove("is-error");
-    status.textContent = "Preview form: nothing was stored on this site. Your email app should open a draft to " + address + ". If it does not, write to " + address + " and include the note you wrote here.";
+    status.textContent = "This opens your email app with your message ready to send. If it does not, write to " + address + ".";
     window.location.href = "mailto:" + address + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   });
 })();
