@@ -283,10 +283,17 @@ h3 {
   color: var(--ink);
 }
 
-.brand-mark {
+.brand-logo,
+.footer-logo {
   display: block;
-  width: 40px;
-  height: 40px;
+  width: auto;
+  height: 2.45rem;
+  max-width: min(15.5rem, 54vw);
+}
+
+.footer-logo {
+  height: 2.7rem;
+  max-width: min(16.5rem, 70vw);
 }
 
 .brand-name {
@@ -297,6 +304,14 @@ h3 {
 
 .brand-name .ai {
   color: var(--gold);
+}
+
+.brand-hero {
+  display: block;
+  width: min(100%, 16.5rem);
+  height: auto;
+  margin: 0 0 1.1rem;
+  border: 1px solid rgba(244, 239, 230, 0.12);
 }
 
 .nav {
@@ -1004,6 +1019,14 @@ textarea[aria-invalid="true"] {
   text-align: center;
 }
 
+.hero-emblem {
+  display: block;
+  width: 4.4rem;
+  height: 4.4rem;
+  margin: 0 auto 0.85rem;
+  filter: drop-shadow(0 0 16px rgba(230, 192, 122, 0.42));
+}
+
 .hero-kicker {
   margin: 0 0 0.85rem;
   color: var(--gold);
@@ -1328,6 +1351,16 @@ textarea[aria-invalid="true"] {
 
   .hero-cinematic-copy {
     padding-top: 11.5rem;
+  }
+
+  .hero-emblem {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .brand-logo {
+    height: 2.15rem;
+    max-width: min(13.2rem, 58vw);
   }
 
   .subnav-inner {

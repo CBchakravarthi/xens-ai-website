@@ -14,7 +14,7 @@ The Sensai concept demo is [`demo.html`](demo.html). It uses the fictional roste
 - Modern CSS (`styles.css`, plus `demo.css` for the roster demo) — no framework, no build step
 - Small vanilla scripts (`script.js` for the landing page; `demo.js` for the interactive figure stage, roster filters, and profile dialog)
 - Self-hosted fonts (Orbitron, Exo 2, and a two-glyph Noto Serif JP subset), SIL Open Font License 1.1
-- SVG logo, favicon, and dojo motif in `assets/`
+- SVG logo, emblem, favicon, and dojo motif in `assets/`, plus `favicon.ico` at the repository root
 - Local AI-generated concept art in `assets/images/`
 
 Paths are relative (`./styles.css`, `./script.js`, `./assets/...`) so the site renders at `https://cbchakravarthi.github.io/xens-ai-website/` and, later, on a custom domain.
@@ -35,7 +35,7 @@ Any static file server works. Opening `index.html` directly in the browser also 
 
 ## Customization checklist
 
-- **Logo.** Replace `assets/logo.svg` (header mark) and `assets/favicon.svg`. The word “Xens.ai” next to the mark is HTML in the header, so a full lockup image can replace both the `img` and the `.brand-name` span.
+- **Logo.** The site uses an original X-shaped sword-guard (tsuba) emblem with rising-sun rays. `assets/logo.svg` is the cream horizontal lockup for the dark header and vermilion footer. `assets/logo-vermilion.svg` is the same lockup in vermilion. `assets/emblem.svg` and `assets/emblem-vermilion.svg` are the standalone marks. `assets/favicon.svg` and root `favicon.ico` are the browser icons. `assets/images/logo-hero.jpg` is the metallic emblem render used on the About section and as the social share image.
 - **Motif.** `assets/dojo-motif.svg` is the geometric dojo pattern behind the hero.
 - **Tagline and copy.** Hero, game, dojo, and About text are in `index.html`. The longer philosophy is `docs/sensei-manifesto.md`.
 - **Contact email.** The public address is `hello@xens.ai`. Confirm it, then update the `mailto:` link (`#contact-email`) and the form’s `action` in `index.html`. The script reads the address from that link.
@@ -53,6 +53,10 @@ All five images are AI-generated concept art. They show fictional martial artist
 | `assets/images/fighting-stance.jpg` | Forms |
 | `assets/images/partner-training.jpg` | Virtual Dojo |
 | `assets/images/dojo-group-practice.jpg` | Virtual Dojo |
+
+## Logo
+
+The mark is an original X-shaped sword guard (tsuba) with rising-sun rays. The cream horizontal lockup is used in the header and footer. The standalone emblem appears in the cinematic hero, and the metallic render is used on the About section and as the share image.
 
 ## Fonts
 
