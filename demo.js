@@ -66,6 +66,14 @@
     });
   }
 
+  var header = document.querySelector(".site-header");
+  function syncHeader() {
+    if (!header) return;
+    header.classList.toggle("is-solid", window.scrollY > 24);
+  }
+  syncHeader();
+  window.addEventListener("scroll", syncHeader, { passive: true });
+
   var sectionIds = ["overview", "hall", "figures", "roster"];
   var navLinks = Array.prototype.slice.call(nav.querySelectorAll("a[href^='#']"));
   function setCurrentNav(id) {

@@ -66,7 +66,15 @@
     });
   }
 
-  var sectionIds = ["game", "dojo", "about", "contact"];
+  var header = document.querySelector(".site-header");
+  function syncHeader() {
+    if (!header) return;
+    header.classList.toggle("is-solid", window.scrollY > 24);
+  }
+  syncHeader();
+  window.addEventListener("scroll", syncHeader, { passive: true });
+
+  var sectionIds = ["features", "game", "dojo", "about", "contact"];
   var navLinks = Array.prototype.slice.call(nav.querySelectorAll("a[href^='#']"));
   if ("IntersectionObserver" in window) {
     var spy = new IntersectionObserver(
